@@ -221,6 +221,24 @@ class StableStageTest {
     }
 
     @Test
+    fun `a sample that morphs without a cycle offers the comet overlays and no Pause`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
+        openSample(SampleRegistry.samples.single { it.id == RETARGET_SAMPLE_ID }, GalleryFrameStats())
+        button(GalleryPane.DebugOverlays.title).performClick()
+        settle()
+        onNodeWithText("Pieces").assertExists()
+        onNodeWithText("Pause").assertDoesNotExist()
+    }
+
+    @Test
+    fun `comet overlays left on don't count for a sample without morphs`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
+        val frameStats = GalleryFrameStats()
+        openSample(SampleRegistry.samples.single { it.id == STILL_SAMPLE_ID }, frameStats)
+        runOnIdle { frameStats.stats.cometDebug = MorpheusGraphCometDebug(heads = true) }
+        settle()
+        button(GalleryPane.DebugOverlays.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Closed"))
+    }
+
+    @Test
     fun `all and none switch the comet overlays and leave density alone`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
         val frameStats = GalleryFrameStats()
         openSample(SampleRegistry.samples.single { it.id == CYCLE_SAMPLE_ID }, frameStats)
@@ -522,6 +540,7 @@ class StableStageTest {
         const val CYCLE_SAMPLE_ID = "fill-morph"
         const val STILL_SAMPLE_ID = "layers"
         const val GRID_SAMPLE_ID = "seeds"
+        const val RETARGET_SAMPLE_ID = "retarget-morph"
 
         /** Shown only in the Tune pane. */
         const val TUNE_SHEET_TEXT = "Copy as Kotlin"

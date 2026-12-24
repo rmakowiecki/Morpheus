@@ -112,7 +112,7 @@ internal fun RegularControls(
         }
         if (session.runsCycle) CycleControls(control = session.cycle, fillsWidth = false)
         PerformanceStatsButton(isOpen = panes.isOpen(GalleryPane.PerformanceStats), onClick = { panes.toggle(GalleryPane.PerformanceStats) })
-        DebugOverlaysButton(frameStats = frameStats, onClick = { panes.toggle(GalleryPane.DebugOverlays) })
+        DebugOverlaysButton(frameStats = frameStats, showsComets = panes.showsComets, onClick = { panes.toggle(GalleryPane.DebugOverlays) })
     }
 }
 
@@ -168,7 +168,7 @@ internal fun CompactMenu(
             HorizontalDivider()
             (panes.available - GalleryPane.Tune).forEach { pane ->
                 val isOpen = panes.isOpen(pane)
-                val overlaysOn = pane == GalleryPane.DebugOverlays && frameStats.stats.anyOverlayOn
+                val overlaysOn = pane == GalleryPane.DebugOverlays && frameStats.stats.anyOverlayOn(panes.showsComets)
                 DropdownMenuItem(
                     text = {
                         Column {

@@ -30,6 +30,9 @@ internal class OpenPanes(private val session: GallerySession, private val frameS
 
     val open: List<GalleryPane> get() = available.filter(::isOpen)
 
+    /** True for a sample that morphs, the only kind with comet overlays. */
+    val showsComets: Boolean get() = session.sample.runsMorphs
+
     fun isOpen(pane: GalleryPane): Boolean = pane in available &&
         when (pane) {
             GalleryPane.Tune -> session.isTuning

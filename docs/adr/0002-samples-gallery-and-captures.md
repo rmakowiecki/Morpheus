@@ -42,7 +42,7 @@ A sample shows what the library draws and how it manipulates the visuals: specs,
 their parameters. It doesn't show how an app feeds the library, such as reacting to swipes or scroll
 position, so the gallery has no pager or scroll samples. The gallery's controls are one common set (theme, preview
 canvas, and the Tune, Performance stats and Debug overlays panes), and a sample takes only the modules that apply
-to it: only a sample with morphs has Pause, a scrub slider, comet overlays and timing controls. A phone's compact detail has no
+to it: only a sample with a cycle has Pause, a scrub slider and timing controls, and only one that morphs has comet overlays. A phone's compact detail has no
 preview canvas control and keeps the theme and every pane but Tune in a menu.
 
 ### Captures render only from code

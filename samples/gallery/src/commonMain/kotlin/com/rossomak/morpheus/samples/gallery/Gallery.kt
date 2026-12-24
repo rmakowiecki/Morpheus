@@ -214,7 +214,7 @@ private fun PaneContent(pane: GalleryPane, session: GallerySession, frameStats: 
     when (pane) {
         GalleryPane.Tune -> tuneSheet()
         GalleryPane.PerformanceStats -> FrameBreakdownPanel(frameStats = frameStats, tiles = session.tiles, modifier = modifier)
-        GalleryPane.DebugOverlays -> DebugOverlaysPanel(stats = frameStats.stats, showsComets = session.runsCycle, modifier = modifier)
+        GalleryPane.DebugOverlays -> DebugOverlaysPanel(stats = frameStats.stats, showsComets = session.sample.runsMorphs, modifier = modifier)
     }
 }
 

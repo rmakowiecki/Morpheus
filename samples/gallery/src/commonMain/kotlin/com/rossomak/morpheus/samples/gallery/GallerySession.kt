@@ -46,7 +46,7 @@ internal class GallerySession(val sample: Sample, pageStats: MorpheusGraphFrameS
      */
     val cycle = CycleControl()
 
-    /** True for a sample with morphs, which runs a cycle: only such a sample has a scrub slider, comet overlays and timing. */
+    /** True for a sample with morphs, which runs a cycle: only such a sample has a scrub slider and timing. */
     val runsCycle: Boolean get() = sample.timing != null
 
     /** The spec the sheet tunes; null only for a sample without specs. */

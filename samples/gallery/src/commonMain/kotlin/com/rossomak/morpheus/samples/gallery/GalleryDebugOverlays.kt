@@ -21,14 +21,14 @@ import com.rossomak.morpheus.ExperimentalMorpheusGraphApi
 import com.rossomak.morpheus.MorpheusGraphCometDebug
 import com.rossomak.morpheus.MorpheusGraphFrameStats
 
-/** True while any overlay the debug overlays pane switches is on. */
-internal val MorpheusGraphFrameStats.anyOverlayOn: Boolean get() = showDensity || cometDebug.any
+/** True while any overlay the pane offers is on; comet switches left on don't count where it offers none. */
+internal fun MorpheusGraphFrameStats.anyOverlayOn(showsComets: Boolean): Boolean = showDensity || (showsComets && cometDebug.any)
 
 /** Toggles the debug overlays pane through [onClick], filled while it is open or any overlay is on. */
 @Composable
-internal fun DebugOverlaysButton(frameStats: GalleryFrameStats, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DebugOverlaysButton(frameStats: GalleryFrameStats, showsComets: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val isOpen = frameStats.isDebugOverlaysOpen
-    val overlaysOn = frameStats.stats.anyOverlayOn
+    val overlaysOn = frameStats.stats.anyOverlayOn(showsComets)
     PaneButton(
         icon = Icons.Filled.BugReport,
         label = GalleryPane.DebugOverlays.title,
