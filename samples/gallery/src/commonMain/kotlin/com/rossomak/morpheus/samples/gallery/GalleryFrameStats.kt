@@ -48,13 +48,13 @@ import kotlin.math.roundToInt
 internal class GalleryFrameStats {
     val stats = MorpheusGraphFrameStats()
     var isPerformanceStatsOpen by mutableStateOf(false)
-    var isCometDebugOpen by mutableStateOf(false)
+    var isDebugOverlaysOpen by mutableStateOf(false)
     var isCanvasScaled by mutableStateOf(false)
 
     /** Closes the gallery-wide panes, so the next sample opens with none over it. */
     fun closePanes() {
         isPerformanceStatsOpen = false
-        isCometDebugOpen = false
+        isDebugOverlaysOpen = false
     }
 }
 
@@ -98,13 +98,14 @@ internal class TileStatsGroup(private val source: MorpheusGraphFrameStats) : Sam
     /** Copies the page's debug switches to every tile; a switch already at its value starts no new window. */
     fun mirrorSwitches() = byLabel.values.forEach(::mirrorSwitches)
 
-    // This list and [switches] name the same six switches; add a new switch to both.
+    // This list and [switches] name the same switches; add a new switch to both.
     private fun mirrorSwitches(target: MorpheusGraphFrameStats) {
         target.skipEdges = source.skipEdges
         target.skipHalos = source.skipHalos
         target.skipDots = source.skipDots
         target.skipFillRecolor = source.skipFillRecolor
         target.showViolations = source.showViolations
+        target.showDensity = source.showDensity
         target.cometDebug = source.cometDebug
     }
 }
@@ -351,4 +352,4 @@ private const val DECIMAL_BASE = 10L
 private const val ROUNDING_HALF = 0.5
 
 /** The debug switches a grid's tiles mirror, as a value that changes when any of them does. Keep it in step with [TileStatsGroup.mirrorSwitches]. */
-internal fun MorpheusGraphFrameStats.switches(): List<Any> = listOf(skipEdges, skipHalos, skipDots, skipFillRecolor, showViolations, cometDebug)
+internal fun MorpheusGraphFrameStats.switches(): List<Any> = listOf(skipEdges, skipHalos, skipDots, skipFillRecolor, showViolations, showDensity, cometDebug)

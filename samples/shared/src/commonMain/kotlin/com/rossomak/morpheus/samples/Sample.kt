@@ -33,6 +33,8 @@ class Sample(
     val specs: List<TunableSpec> = emptyList(),
     val morphs: List<TunableMorph> = emptyList(),
     val timing: MorphTiming? = null,
+    /** Set apart from [timing] for a sample that morphs on a fixed cycle of its own, which the gallery can't time. */
+    val runsMorphs: Boolean = timing != null,
     val galleryOnly: Boolean = false,
     val prepare: suspend () -> Unit = {},
     val content: @Composable (specs: SampleSpecs) -> Unit,

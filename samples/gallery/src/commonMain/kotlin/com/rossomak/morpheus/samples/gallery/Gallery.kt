@@ -199,7 +199,7 @@ private fun SideColumn(session: GallerySession, frameStats: GalleryFrameStats, t
                 val sheetModifier = when (pane) {
                     GalleryPane.Tune -> Modifier.weight(1f)
                     GalleryPane.PerformanceStats -> Modifier.heightIn(max = performanceStatsMaxHeight)
-                    GalleryPane.CometDebug -> Modifier
+                    GalleryPane.DebugOverlays -> Modifier
                 }
                 SideSheet(title = pane.title, onClose = { panes.setOpen(pane, false) }, modifier = sheetModifier.fillMaxWidth()) {
                     PaneContent(pane = pane, session = session, frameStats = frameStats, tuneSheet = tuneSheet, modifier = Modifier.fillMaxWidth())
@@ -214,7 +214,7 @@ private fun PaneContent(pane: GalleryPane, session: GallerySession, frameStats: 
     when (pane) {
         GalleryPane.Tune -> tuneSheet()
         GalleryPane.PerformanceStats -> FrameBreakdownPanel(frameStats = frameStats, tiles = session.tiles, modifier = modifier)
-        GalleryPane.CometDebug -> CometDebugPanel(stats = frameStats.stats, modifier = modifier)
+        GalleryPane.DebugOverlays -> DebugOverlaysPanel(stats = frameStats.stats, showsComets = session.sample.runsMorphs, modifier = modifier)
     }
 }
 

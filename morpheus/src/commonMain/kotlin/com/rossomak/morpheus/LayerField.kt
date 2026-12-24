@@ -226,6 +226,14 @@ private const val COMET_CLEARANCE_ALPHA_PER_STEP = 0.06f
 private const val COMET_CLEARANCE_MAX_ALPHA = 0.45f
 private const val COMET_CLEARANCE_LEVELS = 8
 
+/** The density overlay reuses the clearance tints, so the two agree on which end of a morph is which. */
+private const val DENSITY_TINT_MAX_ALPHA = COMET_CLEARANCE_MAX_ALPHA
+private const val DENSITY_TINT_LEVELS = 8
+
+/** Under this density a point draws nothing, so the faint tail of a falloff doesn't tint the whole surface. */
+private const val DENSITY_TINT_MIN = 0.01f
+private const val DENSITY_POINTS_PER_CELL = 2
+
 /** A plain node's dot alpha before layer alpha and depth; raised to the layer's edge alpha when that is higher. */
 internal const val NODE_ALPHA = 0.85f
 private const val HOT_NODE_SCALE = 1.4f
@@ -476,6 +484,10 @@ internal class LayerField(
 
     /** True once a comet overlay has made the running morph's comets build the data only overlays read. */
     internal val isCometDebugPlanBuilt: Boolean get() = cometTracks.topLevel?.streams?.isDebugPlanBuilt == true
+
+    /** How many points [draw]'s density overlay has evaluated since the field was built. */
+    internal var densityPointsEvaluated = 0
+        private set
 
     /** The brightest presence the current morph's comets give node [index], 0 when not morphing. */
     internal fun nodeCometPeak(index: Int): Float = if (shape is LayerShape.Morph) cometTracks.topLevel?.peaks?.get(index) ?: 0f else 0f
@@ -822,7 +834,8 @@ internal class LayerField(
      * at the fill's [LayerFill.layerAlpha].
      *
      * Edges and dots are drawn in [pointBatches]. [probe] times each step and counts what was drawn, and its
-     * switches skip steps entirely. [cometDebug] picks the overlays the running morph's comets draw over the layer.
+     * switches skip steps entirely. [showDensity] tints the layer's density under it (see [drawDensity]), and
+     * [cometDebug] picks the overlays the running morph's comets draw over it.
      */
     fun draw(
         scope: DrawScope,
@@ -832,14 +845,17 @@ internal class LayerField(
         showViolations: Boolean,
         probe: LayerProbe? = null,
         cometDebug: MorpheusGraphCometDebug = MorpheusGraphCometDebug.None,
+        showDensity: Boolean = false,
     ) = with(scope) {
         val color = fill.maskColor
         layerPaint.alpha = fill.layerAlpha
         if (layerBounds.width != size.width || layerBounds.height != size.height) layerBounds = Rect(Offset.Zero, size)
         val bounds = layerBounds
+        // Under the mesh and outside its offscreen layer, so no fill recolors the tint.
+        val densityDrawCalls = if (showDensity) drawDensity() else 0
         drawIntoCanvas { canvas -> canvas.saveLayer(bounds, layerPaint) }
         // The save and its restore count as one draw call.
-        var drawCalls = 1
+        var drawCalls = 1 + densityDrawCalls
         probe?.lap(FramePhase.Composite)
         pointBatches.resetDrawCalls()
         val drawnEdges = probe.timed(FramePhase.Edges, skip = probe?.stats?.skipEdges == true) { drawEdgeBatches(color, timeSeconds) }
@@ -948,6 +964,45 @@ internal class LayerField(
         return drawCalls
     }
 
+    /**
+     * The density under [shape] as a tint. An interrupted morph's frozen start is only approximated, by its
+     * [LayerShape.nearestLeaf]; a [LayerShape.Vanish] draws nothing, as the dissolve's other mesh draws that shape.
+     */
+    private fun DrawScope.drawDensity(): Int {
+        var drawnShape = shape
+        while (drawnShape is LayerShape.Morph && (drawnShape.fraction <= 0f || drawnShape.fraction >= 1f)) {
+            drawnShape = if (drawnShape.fraction <= 0f) drawnShape.from else drawnShape.to
+        }
+        if (drawnShape !is LayerShape.Morph) return drawEndDensity(drawnShape, CometStartClearanceColor)
+        return drawEndDensity(drawnShape.from, CometStartClearanceColor) + drawEndDensity(drawnShape.to, CometEndClearanceColor)
+    }
+
+    /** Floor included and fill chance left out; twice a cell, so the tint shows the shape, not what the grid resolves. */
+    private fun DrawScope.drawEndDensity(end: LayerShape, color: Color): Int {
+        val leaf = end.nearestLeaf
+        if (leaf is LayerShape.Vanish) return 0
+        val endSpec = leaf.nearestSpec
+        val endEnvelope = envelopes.of(leaf)
+        val step = cell / DENSITY_POINTS_PER_CELL
+        val columns = ceil(size.width / step).toInt()
+        val rows = ceil(size.height / step).toInt()
+        // The wave carries points from past the top and bottom onto the surface.
+        val overscan = ceil(abs(spec.waveAmplitude) * size.height / step).toInt()
+        val levels = List(DENSITY_TINT_LEVELS) { ArrayList<Offset>() }
+        for (column in 0 until columns) {
+            val x = (column + 0.5f) * step
+            val waveOffset = envelope.waveOffsetY(spec, size.width, size.height, x, waveTravel)
+            for (row in -overscan until rows + overscan) {
+                val y = (row + 0.5f) * step
+                val density = endEnvelope.densityAt(endSpec, size.width, size.height, x, y)
+                densityPointsEvaluated++
+                if (density < DENSITY_TINT_MIN) continue
+                levels[min(ceil(density * DENSITY_TINT_LEVELS).toInt(), DENSITY_TINT_LEVELS) - 1] += Offset(x, y + waveOffset)
+            }
+        }
+        return drawTintLevels(levels, color, side = step) { level -> DENSITY_TINT_MAX_ALPHA * (level + 1) / DENSITY_TINT_LEVELS }
+    }
+
     /** [clearance]'s inside cells as squares in [color], one batch per depth level, stronger the deeper. */
     private fun DrawScope.drawClearance(clearance: Clearance?, color: Color): Int {
         clearance ?: return 0
@@ -955,11 +1010,15 @@ internal class LayerField(
         clearance.forEachInsideCell { centerX, centerY, steps ->
             levels[min(steps, COMET_CLEARANCE_LEVELS) - 1] += Offset(centerX, centerY + envelope.waveOffsetY(spec, size.width, size.height, centerX, waveTravel))
         }
+        return drawTintLevels(levels, color, side = cell) { level -> min(COMET_CLEARANCE_ALPHA_PER_STEP * (level + 1), COMET_CLEARANCE_MAX_ALPHA) }
+    }
+
+    /** One batch of squares per non-empty level. Returns how many draw calls it made. */
+    private inline fun DrawScope.drawTintLevels(levels: List<List<Offset>>, color: Color, side: Float, alphaOf: (level: Int) -> Float): Int {
         var drawCalls = 0
         levels.forEachIndexed { level, points ->
             if (points.isEmpty()) return@forEachIndexed
-            val alpha = min(COMET_CLEARANCE_ALPHA_PER_STEP * (level + 1), COMET_CLEARANCE_MAX_ALPHA)
-            drawPoints(points, PointMode.Points, color.copy(alpha = alpha), strokeWidth = cell, cap = StrokeCap.Square)
+            drawPoints(points, PointMode.Points, color.copy(alpha = alphaOf(level)), strokeWidth = side, cap = StrokeCap.Square)
             drawCalls++
         }
         return drawCalls

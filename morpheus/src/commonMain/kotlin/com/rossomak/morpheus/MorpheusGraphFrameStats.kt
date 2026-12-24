@@ -28,8 +28,8 @@ private const val PUBLISH_INTERVAL_NANOS = 500_000_000L
  * average per frame over the half second it was published for; the host feeds the frames through
  * [recordFrame], the renderer feeds everything else.
  *
- * The debug switches ([skipEdges], [skipHalos], [skipDots], [skipFillRecolor], [showViolations], [cometDebug]) are read
- * by every graph that reports here, every frame. A skipped step records no time and no draw calls, so
+ * The debug switches ([skipEdges], [skipHalos], [skipDots], [skipFillRecolor], [showViolations], [showDensity],
+ * [cometDebug]) are read by every graph that reports here, every frame. A skipped step records no time and no draw calls, so
  * its raster and GPU cost shows as the change it makes to [frameMillis]. Flipping any of them, like
  * [reset], starts a fresh window.
  */
@@ -60,12 +60,15 @@ public class MorpheusGraphFrameStats {
     /** Rings nodes that break the connectivity or alpha rules, as the diagnostics overloads' own argument does. */
     public var showViolations: Boolean by ResettingSwitch(false)
 
+    /** Tints each layer's density under its mesh, as the diagnostics overloads' own argument does. */
+    public var showDensity: Boolean by ResettingSwitch(false)
+
     /** The comet overlays each running morph draws, as the diagnostics overloads' own argument does. */
     public var cometDebug: MorpheusGraphCometDebug by ResettingSwitch(MorpheusGraphCometDebug.None)
 
-    /** True while any debug switch is on, the violations and comet overlays included. */
+    /** True while any debug switch is on, the violations, density and comet overlays included. */
     public val anySwitchOn: Boolean
-        get() = skipEdges || skipHalos || skipDots || skipFillRecolor || showViolations || cometDebug.any
+        get() = skipEdges || skipHalos || skipDots || skipFillRecolor || showViolations || showDensity || cometDebug.any
 
     /**
      * True from a [reset] until the next window is published: [frameMillis], [drawMillis] and [breakdown]

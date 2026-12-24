@@ -29,9 +29,10 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
         }
-        // Skia's native runtime, for the tests that draw a layer onto an image.
+        // Skia's native runtime, for the tests that draw a layer onto an image, and Compose's test host for the modifier.
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)
+            implementation(libs.jetbrains.compose.ui.test)
         }
     }
 }

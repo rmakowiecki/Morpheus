@@ -68,6 +68,10 @@ _Avoid_: Curve, segment
 The number from 0 to 1 that a layer's shapes together give a point of the surface: how crowded with nodes that spot should be. Outside every shape a small floor (`envelopeFloor` in code) leaves a few stray nodes, so a shape has no hard border. Not the layer's cell density, which sets the grid's resolution.
 _Avoid_: Weight, intensity
 
+**Density overlay**:
+A debugging tint of each layer's density, drawn under its mesh: the stronger the tint, the more crowded with nodes that spot should be. Fill chance is left out. Part way through a morph, the start and the end each get their own tint.
+_Avoid_: Heatmap
+
 **Preset**:
 A ready-made spec shipped in `MorpheusGraphPresets`.
 _Avoid_: Theme, template
@@ -168,7 +172,7 @@ The fixed size a sample is drawn at in the gallery and in its capture, and the r
 _Avoid_: Viewport
 
 **Pane**:
-One of Tune, Performance stats and Comet debug: a panel about the open sample, in the side column beside its detail or, without one, as a sheet. Only one sheet is open at a time.
+One of Tune, Performance stats and Debug overlays: a panel about the open sample, in the side column beside its detail or, without one, as a sheet. Only one sheet is open at a time.
 _Avoid_: Panel, drawer
 
 **Compact detail**:

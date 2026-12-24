@@ -112,9 +112,7 @@ internal fun RegularControls(
         }
         if (session.runsCycle) CycleControls(control = session.cycle, fillsWidth = false)
         PerformanceStatsButton(isOpen = panes.isOpen(GalleryPane.PerformanceStats), onClick = { panes.toggle(GalleryPane.PerformanceStats) })
-        if (GalleryPane.CometDebug in panes.available) {
-            CometDebugButton(frameStats = frameStats, onClick = { panes.toggle(GalleryPane.CometDebug) })
-        }
+        DebugOverlaysButton(frameStats = frameStats, showsComets = panes.showsComets, onClick = { panes.toggle(GalleryPane.DebugOverlays) })
     }
 }
 
@@ -141,7 +139,7 @@ private fun ResetButton(session: GallerySession) {
 
 /**
  * The compact detail's menu: the theme, disabled unless [themeEnabled], and every pane but Tune, checked while open.
- * Comet debug's item also says when its overlays stay on with the pane closed, as its button does.
+ * The debug overlays item also says when its overlays stay on with the pane closed, as its button does.
  */
 @Composable
 internal fun CompactMenu(
@@ -170,7 +168,7 @@ internal fun CompactMenu(
             HorizontalDivider()
             (panes.available - GalleryPane.Tune).forEach { pane ->
                 val isOpen = panes.isOpen(pane)
-                val overlaysOn = pane == GalleryPane.CometDebug && frameStats.stats.cometDebug.any
+                val overlaysOn = pane == GalleryPane.DebugOverlays && frameStats.stats.anyOverlayOn(panes.showsComets)
                 DropdownMenuItem(
                     text = {
                         Column {
@@ -190,7 +188,7 @@ internal fun CompactMenu(
     }
 }
 
-/** Under the Comet debug menu item while its overlays stay on with the pane closed. */
+/** Under the Debug overlays menu item while its overlays stay on with the pane closed. */
 internal const val OVERLAYS_ON = "Overlays on"
 
 /**
