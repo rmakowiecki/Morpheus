@@ -6,9 +6,9 @@
 
 Issues and specs live in GitHub Issues on `rmakowiecki/Morpheus`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
-### Triage labels
+### Issue labels and titles
 
-The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Before creating, relabelling, retitling or splitting an issue into tickets, read `docs/agents/issue-labels.md`: required labels, the triage label mapping, and epic and ticket titles.
 
 ### Domain docs
 
