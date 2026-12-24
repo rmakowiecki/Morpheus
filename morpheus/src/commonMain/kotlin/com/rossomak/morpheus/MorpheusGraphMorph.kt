@@ -63,7 +63,8 @@ internal sealed interface LayerShape {
     }
 
     data class Morph(val from: LayerShape, val to: LayerShape, val fraction: Float) : LayerShape {
-        private val nearer: LayerShape get() = if (fraction < SNAP_FRACTION) from else to
+        /** The end [nearestSpec] comes from. */
+        val nearer: LayerShape get() = if (fraction < SNAP_FRACTION) from else to
         override val nearestSpec: MorpheusGraphLayerSpec get() = nearer.nearestSpec
         override val nearestSeed: Int? get() = nearer.nearestSeed
     }

@@ -199,11 +199,61 @@ class StableStageTest {
         button(MORE_OPTIONS).performSemanticsAction(SemanticsActions.OnClick)
         settle()
         button(GalleryPane.PerformanceStats.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Open"))
-        button(GalleryPane.CometDebug.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Closed"))
+        button(GalleryPane.DebugOverlays.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Closed"))
         runOnIdle { frameStats.stats.cometDebug = MorpheusGraphCometDebug(heads = true) }
         settle()
-        button(GalleryPane.CometDebug.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Closed, overlays on"))
+        button(GalleryPane.DebugOverlays.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Closed, overlays on"))
         onNodeWithText(OVERLAYS_ON).assertExists()
+    }
+
+    @Test
+    fun `the debug overlays of a sample without morphs offer density and no comet overlays`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
+        val frameStats = GalleryFrameStats()
+        openSample(SampleRegistry.samples.single { it.id == STILL_SAMPLE_ID }, frameStats)
+        button(GalleryPane.DebugOverlays.title).performClick()
+        settle()
+        onNodeWithText("Density").performClick()
+        settle()
+        frameStats.stats.showDensity shouldBe true
+        onNodeWithText("Pieces").assertDoesNotExist()
+        onNodeWithText("All").assertDoesNotExist()
+        onNodeWithText("None").assertDoesNotExist()
+    }
+
+    @Test
+    fun `all and none switch the comet overlays and leave density alone`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
+        val frameStats = GalleryFrameStats()
+        openSample(SampleRegistry.samples.single { it.id == CYCLE_SAMPLE_ID }, frameStats)
+        button(GalleryPane.DebugOverlays.title).performClick()
+        settle()
+        onNodeWithText("Density").performClick()
+        button("All").performClick()
+        settle()
+        frameStats.stats.cometDebug shouldBe MorpheusGraphCometDebug.All
+        frameStats.stats.showDensity shouldBe true
+        button("None").performClick()
+        settle()
+        frameStats.stats.cometDebug shouldBe MorpheusGraphCometDebug.None
+        frameStats.stats.showDensity shouldBe true
+    }
+
+    @Test
+    fun `a closed pane says its overlays stay on with only density switched on`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
+        val frameStats = GalleryFrameStats()
+        openSample(SampleRegistry.samples.single { it.id == STILL_SAMPLE_ID }, frameStats)
+        runOnIdle { frameStats.stats.showDensity = true }
+        settle()
+        button(GalleryPane.DebugOverlays.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Closed, overlays on"))
+    }
+
+    @Test
+    fun `every tile of a grid sample takes the density switch`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
+        val frameStats = GalleryFrameStats()
+        val tiles = TileStatsGroup(frameStats.stats)
+        val tile = tiles.statsFor("first")
+        frameStats.stats.showDensity = true
+        tiles.mirrorSwitches()
+        tile.showDensity shouldBe true
     }
 
     @Test
@@ -295,16 +345,16 @@ class StableStageTest {
         frameStats.isPerformanceStatsOpen shouldBe true
         button(GalleryPane.PerformanceStats.title).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Open"))
 
-        button(GalleryPane.CometDebug.title).performSemanticsAction(SemanticsActions.OnClick)
+        button(GalleryPane.DebugOverlays.title).performSemanticsAction(SemanticsActions.OnClick)
         settle()
         frameStats.isPerformanceStatsOpen shouldBe false
-        frameStats.isCometDebugOpen shouldBe true
+        frameStats.isDebugOverlaysOpen shouldBe true
 
         if (hasBack) {
             button("Back to the samples").performSemanticsAction(SemanticsActions.OnClick)
             settle()
             frameStats.isPerformanceStatsOpen shouldBe false
-            frameStats.isCometDebugOpen shouldBe false
+            frameStats.isDebugOverlaysOpen shouldBe false
             onNodeWithText(sample.title).performClick()
             settle()
             onNodeWithText(TUNE_SHEET_TEXT).assertDoesNotExist()

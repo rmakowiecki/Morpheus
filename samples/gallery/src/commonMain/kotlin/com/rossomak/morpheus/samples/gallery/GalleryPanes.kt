@@ -9,14 +9,14 @@ import com.rossomak.morpheus.samples.Sample
 internal enum class GalleryPane(val title: String) {
     Tune("Tune"),
     PerformanceStats("Performance stats"),
-    CometDebug("Comet debug"),
+    DebugOverlays("Debug overlays"),
     ;
 
-    /** Tune needs something to tune; comet debug needs a cycle, since the comets are what a morph sends. */
+    /** Tune needs something to tune; every sample has a density to overlay. */
     fun isAvailableFor(sample: Sample): Boolean = when (this) {
         Tune -> sample.specs.isNotEmpty() || sample.morphs.isNotEmpty()
         PerformanceStats -> true
-        CometDebug -> sample.timing != null
+        DebugOverlays -> true
     }
 }
 
@@ -34,14 +34,14 @@ internal class OpenPanes(private val session: GallerySession, private val frameS
         when (pane) {
             GalleryPane.Tune -> session.isTuning
             GalleryPane.PerformanceStats -> frameStats.isPerformanceStatsOpen
-            GalleryPane.CometDebug -> frameStats.isCometDebugOpen
+            GalleryPane.DebugOverlays -> frameStats.isDebugOverlaysOpen
         }
 
     fun setOpen(pane: GalleryPane, isOpen: Boolean) {
         when (pane) {
             GalleryPane.Tune -> session.isTuning = isOpen
             GalleryPane.PerformanceStats -> frameStats.isPerformanceStatsOpen = isOpen
-            GalleryPane.CometDebug -> frameStats.isCometDebugOpen = isOpen
+            GalleryPane.DebugOverlays -> frameStats.isDebugOverlaysOpen = isOpen
         }
     }
 
@@ -61,7 +61,7 @@ internal class OpenPanes(private val session: GallerySession, private val frameS
 internal fun rememberOpenPanes(session: GallerySession, frameStats: GalleryFrameStats, closesOthers: Boolean = false): OpenPanes =
     remember(session, frameStats, closesOthers) { OpenPanes(session, frameStats, closesOthers) }
 
-/** What a pane's button or menu item tells a screen reader: open or closed, and whether Comet debug's overlays stay on. */
+/** What a pane's button or menu item tells a screen reader: open or closed, and whether the debug overlays stay on. */
 internal fun paneStateDescription(isOpen: Boolean, overlaysOn: Boolean = false): String = when {
     isOpen -> "Open"
     overlaysOn -> "Closed, overlays on"
