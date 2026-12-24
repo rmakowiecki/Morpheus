@@ -9,7 +9,6 @@ indent_style = space
 indent_size = 4
 
 [*.{kt,kts}]
-# Lines up to 250 characters; longer lines are flagged by ktlint, never rewrapped (wrapping rules are off below).
 max_line_length = 250
 # Official Android Kotlin style; drives ktlint rules run by Spotless.
 ktlint_code_style = android_studio
@@ -17,8 +16,7 @@ ktlint_code_style = android_studio
 ktlint_function_naming_ignore_when_annotated_with = Composable, Preview
 # Wildcard imports are disallowed by the project style.
 ij_kotlin_packages_to_use_import_on_demand = unset
-# Make Android Studio's Reformat Code agree with ktlint: no blank line after a multi-line `when`
-# entry, and annotations stay where the author put them (ktlint accepts both placements).
+# Keep Reformat Code in line with ktlint.
 ij_kotlin_line_break_after_multiline_when_entry = false
 ij_kotlin_class_annotation_wrap = off
 ij_kotlin_field_annotation_wrap = off
