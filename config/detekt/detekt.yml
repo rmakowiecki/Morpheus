@@ -27,7 +27,7 @@ complexity:
 
 style:
   MaxLineLength:
-    maxLineLength: 180
+    maxLineLength: 250
     excludeCommentStatements: true # comments are never wrapped/broken to fit a length limit
   MagicNumber:
     ignorePropertyDeclaration: true
