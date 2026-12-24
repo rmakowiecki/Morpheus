@@ -57,15 +57,18 @@ internal sealed interface LayerShape {
     /** The seed of the mesh [nearestSpec] is drawn by, when that is another mesh than this layer's own. */
     val nearestSeed: Int?
 
+    /** The [Of] or [Vanish] that [nearestSpec] comes from. */
+    val nearestLeaf: LayerShape get() = this
+
     data class Of(val spec: MorpheusGraphLayerSpec) : LayerShape {
         override val nearestSpec: MorpheusGraphLayerSpec get() = spec
         override val nearestSeed: Int? get() = null
     }
 
     data class Morph(val from: LayerShape, val to: LayerShape, val fraction: Float) : LayerShape {
-        /** The end [nearestSpec] comes from. */
-        val nearer: LayerShape get() = if (fraction < SNAP_FRACTION) from else to
+        private val nearer: LayerShape get() = if (fraction < SNAP_FRACTION) from else to
         override val nearestSpec: MorpheusGraphLayerSpec get() = nearer.nearestSpec
+        override val nearestLeaf: LayerShape get() = nearer.nearestLeaf
         override val nearestSeed: Int? get() = nearer.nearestSeed
     }
 

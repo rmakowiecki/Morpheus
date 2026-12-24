@@ -247,6 +247,14 @@ class StableStageTest {
     }
 
     @Test
+    fun `flipping density changes the switches a grid mirrors on`() {
+        val stats = GalleryFrameStats().stats
+        val before = stats.switches()
+        stats.showDensity = true
+        stats.switches() shouldNotBe before
+    }
+
+    @Test
     fun `every tile of a grid sample takes the density switch`() = runSkikoComposeUiTest(size = WIDE, density = Density(1f)) {
         val frameStats = GalleryFrameStats()
         val tiles = TileStatsGroup(frameStats.stats)

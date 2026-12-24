@@ -29,8 +29,7 @@ private const val PUBLISH_INTERVAL_NANOS = 500_000_000L
  * [recordFrame], the renderer feeds everything else.
  *
  * The debug switches ([skipEdges], [skipHalos], [skipDots], [skipFillRecolor], [showViolations], [showDensity],
- * [cometDebug]) are read
- * by every graph that reports here, every frame. A skipped step records no time and no draw calls, so
+ * [cometDebug]) are read by every graph that reports here, every frame. A skipped step records no time and no draw calls, so
  * its raster and GPU cost shows as the change it makes to [frameMillis]. Flipping any of them, like
  * [reset], starts a fresh window.
  */

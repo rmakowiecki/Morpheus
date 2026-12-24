@@ -21,9 +21,9 @@ class DensityOverlayTest {
         field.advance(0f, SIZE, SIZE)
 
         field.drawOnce(showDensity = false)
-        field.densitySamplesEvaluated shouldBe 0
+        field.densityPointsEvaluated shouldBe 0
         field.drawOnce(showDensity = true)
-        field.densitySamplesEvaluated shouldBeGreaterThan 0
+        field.densityPointsEvaluated shouldBeGreaterThan 0
     }
 
     private fun LayerField.drawOnce(showDensity: Boolean) {

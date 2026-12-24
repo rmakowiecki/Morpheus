@@ -56,9 +56,7 @@ public fun Modifier.morpheusGraphBackground(spec: MorpheusGraphSpec, fill: Morph
  */
 @Composable
 public fun Modifier.morpheusGraphBackground(morph: MorpheusGraphMorph, fill: MorpheusGraphFill = LocalMorpheusGraphFill.current): Modifier =
-    drawMorpheusGraph({
-        morph
-    }, fill, stats = LocalMorpheusGraphFrameStats.current, layerStats = null, showViolations = false, cometDebug = MorpheusGraphCometDebug.None, showDensity = false)
+    drawMorpheusGraph({ morph }, fill, stats = LocalMorpheusGraphFrameStats.current)
 
 /**
  * Whatever [state] shows; see [MorpheusGraphMorphState]. The state is read while drawing, so seeks,
@@ -66,9 +64,7 @@ public fun Modifier.morpheusGraphBackground(morph: MorpheusGraphMorph, fill: Mor
  */
 @Composable
 public fun Modifier.morpheusGraphBackground(state: MorpheusGraphMorphState, fill: MorpheusGraphFill = LocalMorpheusGraphFill.current): Modifier =
-    drawMorpheusGraph({
-        state.morph
-    }, fill, stats = LocalMorpheusGraphFrameStats.current, layerStats = null, showViolations = false, cometDebug = MorpheusGraphCometDebug.None, showDensity = false)
+    drawMorpheusGraph({ state.morph }, fill, stats = LocalMorpheusGraphFrameStats.current)
 
 /**
  * [morpheusGraphBackground] with diagnostics: [stats] gets each frame's draw time and breakdown, [layerStats]
@@ -111,10 +107,10 @@ private fun Modifier.drawMorpheusGraph(
     morph: () -> MorpheusGraphMorph,
     fill: MorpheusGraphFill,
     stats: MorpheusGraphFrameStats?,
-    layerStats: MorpheusGraphLayerStats?,
-    showViolations: Boolean,
-    cometDebug: MorpheusGraphCometDebug,
-    showDensity: Boolean,
+    layerStats: MorpheusGraphLayerStats? = null,
+    showViolations: Boolean = false,
+    cometDebug: MorpheusGraphCometDebug = MorpheusGraphCometDebug.None,
+    showDensity: Boolean = false,
 ): Modifier {
     val windowSize = LocalWindowInfo.current.containerSize
     val holder = remember { MorpheusGraphHolder() }

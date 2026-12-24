@@ -4,7 +4,9 @@ package com.rossomak.morpheus
 
 import androidx.compose.ui.graphics.Color
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
+import kotlin.math.abs
 import kotlin.test.Test
 
 /** Renders one layer headlessly with the density overlay off and on, at a density floor of 0, and compares the two. */
@@ -43,10 +45,38 @@ class DensityOverlayRenderTest {
         tint.changeAt(RIGHT_X) shouldBe 0
     }
 
+    @Test
+    fun `an interrupted morph tints its frozen start as the nearer spec, and nothing where that vanishes`() {
+        val left = LayerShape.Of(layerWith(leftRect))
+        val right = LayerShape.Of(layerWith(rightRect))
+        val vanish = LayerShape.Vanish(layerWith(leftRect), guideSeed = 2, reversed = false)
+
+        val nearerLeft = tintOf(settledField(LayerShape.Morph(LayerShape.Morph(left, right, EARLY_FRACTION), right, MID_FRACTION)))
+        val nearerVanish = tintOf(settledField(LayerShape.Morph(LayerShape.Morph(vanish, left, EARLY_FRACTION), right, MID_FRACTION)))
+
+        nearerLeft.greenAt(LEFT_X) shouldBeGreaterThan VISIBLE_STEP
+        nearerVanish.changeAt(LEFT_X) shouldBe 0
+        nearerVanish.redAt(RIGHT_X) shouldBeGreaterThan VISIBLE_STEP
+    }
+
+    @Test
+    fun `the tint rides the layer's wave`() {
+        val spec = layerWith(leftRect).copy(waveAmplitude = WAVE_AMPLITUDE)
+        val field = settledField(LayerShape.Of(spec), spec)
+        val waveOffset = MorpheusGraphEnvelope(1).waveOffsetY(spec, SIZE.toFloat(), SIZE.toFloat(), LEFT_X.toFloat(), 0f)
+        abs(waveOffset).toInt() shouldBeGreaterThan WAVE_TOLERANCE
+
+        val tint = tintOf(field)
+
+        val tintedRows = (0 until SIZE).filter { tint.changeAt(LEFT_X, it) != 0 }
+        val tintCenter = (tintedRows.first() + tintedRows.last()) / 2f
+        abs(tintCenter - (SIZE / 2 + waveOffset)).toInt() shouldBeLessThanOrEqual WAVE_TOLERANCE
+    }
+
     private fun layerWith(shape: ShapePrimitive) = heroPills.layers.last().copy(shapes = listOf(shape), envelopeFloor = 0f, waveAmplitude = 0f)
 
-    private fun settledField(shape: LayerShape): LayerField {
-        val field = LayerField(layerWith(leftRect), seed = 1, referenceSize = SIZE.toFloat(), pxPerDp = 1f)
+    private fun settledField(shape: LayerShape, spec: MorpheusGraphLayerSpec = layerWith(leftRect)): LayerField {
+        val field = LayerField(spec, seed = 1, referenceSize = SIZE.toFloat(), pxPerDp = 1f)
         field.shape = shape
         field.advance(0f, SIZE.toFloat(), SIZE.toFloat())
         return field
@@ -67,13 +97,13 @@ class DensityOverlayRenderTest {
         }
     }
 
-    /** What the overlay changed along the surface's middle row. */
+    /** What the overlay changed, on the surface's middle row unless told otherwise. */
     private class Tint(private val without: IntArray, private val with: IntArray) {
-        private fun pixelAt(x: Int) = SIZE / 2 * SIZE + x
+        private fun pixelAt(x: Int, y: Int = SIZE / 2) = y * SIZE + x
 
         fun redAt(x: Int): Int = (with[pixelAt(x)] shr 16 and 0xFF) - (without[pixelAt(x)] shr 16 and 0xFF)
         fun greenAt(x: Int): Int = (with[pixelAt(x)] shr 8 and 0xFF) - (without[pixelAt(x)] shr 8 and 0xFF)
-        fun changeAt(x: Int): Int = with[pixelAt(x)] - without[pixelAt(x)]
+        fun changeAt(x: Int, y: Int = SIZE / 2): Int = with[pixelAt(x, y)] - without[pixelAt(x, y)]
     }
 
     private companion object {
@@ -83,6 +113,9 @@ class DensityOverlayRenderTest {
         const val RIGHT_X = 160
         const val MID_FRACTION = 0.5f
         const val VISIBLE_STEP = 20
+        const val EARLY_FRACTION = 0.3f
+        const val WAVE_AMPLITUDE = 0.15f
+        const val WAVE_TOLERANCE = 6
 
         val leftRect = ShapePrimitive.Rect(x = 0.2f, width = 0.2f, height = 0.4f)
         val rightRect = ShapePrimitive.Rect(x = 0.8f, width = 0.2f, height = 0.4f)
