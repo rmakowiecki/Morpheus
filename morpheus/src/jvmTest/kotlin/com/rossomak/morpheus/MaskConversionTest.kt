@@ -25,6 +25,13 @@ class MaskConversionTest {
     }
 
     @Test
+    fun `any transparency, even partial, makes the alpha the density`() {
+        val mask = bitmapOf(4, 4) { drawRect(Color.Black.copy(alpha = 0.5f)) }.toMorpheusGraphMask()
+
+        mask.densityAt(MIDDLE, MIDDLE) shouldBe (0.5f plusOrMinus TOLERANCE)
+    }
+
+    @Test
     fun `white on black gives its brightness`() {
         val mask = whiteLeftHalfOnBlack().toMorpheusGraphMask()
 
@@ -77,6 +84,20 @@ class MaskConversionTest {
         mask.rows shouldBe 128
         mask.densityAt(128.5f / 256f, MIDDLE) shouldBe (0.25f plusOrMinus TOLERANCE)
         mask.densityAt(127.5f / 256f, MIDDLE) shouldBe 0f
+    }
+
+    @Test
+    fun `an image taller than one read keeps every row in its place`() {
+        val image = bitmapOf(8, 200) {
+            drawRect(Color.Black)
+            drawRect(Color.White, topLeft = Offset(0f, 150f), size = Size(8f, 50f))
+        }
+
+        val mask = image.toMorpheusGraphMask()
+
+        mask.densityAt(MIDDLE, 149.5f / 200f) shouldBe 0f
+        mask.densityAt(MIDDLE, 150.5f / 200f) shouldBe 1f
+        mask.densityAt(MIDDLE, 199.5f / 200f) shouldBe 1f
     }
 
     @Test
