@@ -186,7 +186,7 @@ class MaskEnvelopeTest {
     }
 
     @Test
-    fun `a softened white square matches a hard-edged rect with the same plateau`() {
+    fun `a softened white square matches a rect without corners at the same plateau`() {
         for (plateau in listOf(0f, 0.5f, 0.8f)) {
             val mask = layerOf(Mask(mask = whiteSquare, x = 0.4f, size = 0.4f, rotation = 20f, plateau = plateau))
             val rect = layerOf(Rect(x = 0.4f, width = 0.4f, height = 0.4f, rotation = 20f, cornerRadius = 0f, plateau = plateau))
@@ -206,7 +206,7 @@ class MaskEnvelopeTest {
         val values = FloatArray(16 * 16) { index -> if (index % 16 in 1..14 && index / 16 in 1..14) 1f else 0.2f }
         val layer = layerOf(Mask(mask = MorpheusGraphMask(columns = 16, rows = 16, values = values), plateau = 0.95f))
 
-        // The centre of the second faint value from the left border, 47px in from it, on a middle row.
+        // The centre of the faint value at the left border, on a middle row.
         densityAt(layer, CENTER_X - 250f + 15.625f, CENTER_Y + 15.625f) shouldBe (0.2f plusOrMinus TOLERANCE)
     }
 
@@ -273,6 +273,6 @@ class MaskEnvelopeTest {
         const val TOLERANCE = 0.001f
 
         /** Room for a distance grid of 64 values a side, whose deepest value sits half a step short of the true middle. */
-        const val SOFT_TOLERANCE = 0.1f
+        const val SOFT_TOLERANCE = 0.06f
     }
 }

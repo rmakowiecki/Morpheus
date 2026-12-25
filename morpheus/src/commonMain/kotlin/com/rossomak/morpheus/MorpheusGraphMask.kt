@@ -39,7 +39,7 @@ public class MorpheusGraphMask internal constructor(
      */
     internal fun densityAt(across: Float, down: Float): Float {
         // Each value sits at the centre of the part of the image it covers.
-        return blend(values, columns, column = across * columns - 0.5f, row = down * rows - 0.5f)
+        return bilinearSample(values, columns, column = across * columns - 0.5f, row = down * rows - 0.5f)
     }
 
     override fun equals(other: Any?): Boolean = this === other ||
@@ -56,7 +56,7 @@ public class MorpheusGraphMask internal constructor(
 }
 
 /** The four values of [grid], [stride] to a row, around [column] and [row] blended, the outermost ones holding beyond them. */
-internal fun blend(grid: FloatArray, stride: Int, column: Float, row: Float): Float {
+internal fun bilinearSample(grid: FloatArray, stride: Int, column: Float, row: Float): Float {
     val lastRow = grid.size / stride - 1
     val heldColumn = column.coerceIn(0f, stride - 1f)
     val heldRow = row.coerceIn(0f, lastRow.toFloat())

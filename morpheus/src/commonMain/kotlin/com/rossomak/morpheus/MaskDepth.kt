@@ -11,6 +11,9 @@ private const val TO_RIM = 0.5f
 // Larger than any squared distance in a 258 by 258 grid, and small enough to stay exact in a Float.
 private const val UNREACHED = 1e6f
 
+/** A mask's value, or 1 minus it if [inverted]. */
+internal fun maskedDensity(value: Float, inverted: Boolean): Float = if (inverted) 1f - value else value
+
 /**
  * How deep each value of a mask sits inside its silhouette, in grid steps from the rim, the frame's border counting as
  * rim. [inverted] measures the silhouette of 1 minus the values.
@@ -19,23 +22,23 @@ internal class MaskDepth(private val columns: Int, private val rows: Int, values
 
     // One more value on every side, outside the silhouette, so the border is a rim.
     private val stride = columns + 2
-    private val distances = FloatArray(stride * (rows + 2))
+
+    // Squared distances while the transform runs, depths after.
+    private val depths = FloatArray(stride * (rows + 2))
     private val deepest: Float
 
     init {
         for (row in 0 until rows) {
             for (column in 0 until columns) {
-                val value = values[row * columns + column]
-                val density = if (inverted) 1f - value else value
-                if (density > EMPTY_DENSITY) distances[(row + 1) * stride + column + 1] = UNREACHED
+                if (maskedDensity(values[row * columns + column], inverted) > EMPTY_DENSITY) depths[(row + 1) * stride + column + 1] = UNREACHED
             }
         }
-        transformToSquaredDistances(distances, stride)
+        transformToSquaredDistances(depths, stride)
         var largest = 0f
-        for (index in distances.indices) {
-            val distance = sqrt(distances[index]) - TO_RIM
-            distances[index] = distance
-            if (distance > largest) largest = distance
+        for (index in depths.indices) {
+            val depth = sqrt(depths[index]) - TO_RIM
+            depths[index] = depth
+            if (depth > largest) largest = depth
         }
         deepest = largest
     }
@@ -44,8 +47,8 @@ internal class MaskDepth(private val columns: Int, private val rows: Int, values
     fun shareAt(across: Float, down: Float): Float {
         if (deepest == 0f) return 0f
         // Each value sits at the centre of the part of the image it covers, one in from the added border.
-        val distance = blend(distances, stride, column = across * columns + TO_RIM, row = down * rows + TO_RIM)
-        return (distance / deepest).coerceIn(0f, 1f)
+        val depth = bilinearSample(depths, stride, column = across * columns - 0.5f + 1f, row = down * rows - 0.5f + 1f)
+        return (depth / deepest).coerceIn(0f, 1f)
     }
 }
 
@@ -85,8 +88,8 @@ private class LineTransform(longestLine: Int) {
         var nearest = 0
         for (position in 0 until length) {
             while (starts[nearest + 1] < position) nearest++
-            val away = (position - apexes[nearest]).toFloat()
-            grid[start + position * step] = away * away + line[apexes[nearest]]
+            val offset = (position - apexes[nearest]).toFloat()
+            grid[start + position * step] = offset * offset + line[apexes[nearest]]
         }
     }
 

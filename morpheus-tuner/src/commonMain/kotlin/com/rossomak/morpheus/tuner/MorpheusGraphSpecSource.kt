@@ -196,7 +196,7 @@ private fun ShapePrimitive.toSource(): String {
     // A mask has no default and no literal form, so it is always written, after the weight as the constructor has it.
     if (this is ShapePrimitive.Mask) {
         written.add(written.indexOfLast { it.startsWith("weight = ") } + 1, MASK_PLACEHOLDER)
-        if (invert != ShapePrimitive.Mask(mask = mask).invert) written.add("invert = $invert")
+        if (invert) written.add("invert = true")
     }
     return written.joinToString(separator = ", ", prefix = "ShapePrimitive.${this::class.simpleName}(", postfix = ")")
 }
