@@ -18,6 +18,7 @@ import com.rossomak.morpheus.samples.parameters.edgesSample
 import com.rossomak.morpheus.samples.parameters.layoutSample
 import com.rossomak.morpheus.samples.parameters.motionSample
 import com.rossomak.morpheus.samples.parameters.nodesSample
+import com.rossomak.morpheus.samples.shapes.imageMaskSample
 import com.rossomak.morpheus.samples.shapes.shapeUnionSample
 import com.rossomak.morpheus.samples.shapes.shapesSample
 import com.rossomak.morpheus.samples.showcase.cometPlaygroundSample
@@ -37,6 +38,7 @@ object SampleRegistry {
         presetTourSample,
         shapesSample,
         shapeUnionSample,
+        imageMaskSample,
         layoutSample,
         motionSample,
         edgesSample,

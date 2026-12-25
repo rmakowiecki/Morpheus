@@ -9,3 +9,9 @@
 - License: CC0 1.0 Universal, public domain dedication (https://creativecommons.org/publicdomain/zero/1.0/)
 - Retrieved: 2026-10-29
 - Changes: scaled to 1024 px on the long side and recompressed as JPEG.
+
+`src/commonMain/composeResources/drawable/image_mask.png` is the greyscale crescent moon, dots and lettering the `image-mask` sample draws.
+
+- Author: the Morpheus project
+- Source: drawn for this repository by a script; no third-party artwork
+- License: the repository's own, see [LICENSE](../../LICENSE)

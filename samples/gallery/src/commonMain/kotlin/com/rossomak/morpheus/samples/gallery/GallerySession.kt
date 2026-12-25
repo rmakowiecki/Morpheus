@@ -26,7 +26,8 @@ internal class GallerySession(val sample: Sample, pageStats: MorpheusGraphFrameS
     /** The stats of the sample's grid tiles; empty for a sample that isn't a grid. */
     val tiles = TileStatsGroup(pageStats)
 
-    private val tunedSpecs = mutableStateMapOf<String, MorpheusGraphSpec>().apply { sample.specs.forEach { put(it.name, it.default) } }
+    /** Empty until [prepare] succeeds, since a spec may hold what preparation loads. */
+    private val tunedSpecs = mutableStateMapOf<String, MorpheusGraphSpec>()
     private val tunedEasings = mutableStateMapOf<String, MorphEasing>().apply { sample.morphs.forEach { put(it.name, it.default) } }
 
     /** The morphs' timing as tuned; null for a sample without morphs. */
@@ -66,15 +67,17 @@ internal class GallerySession(val sample: Sample, pageStats: MorpheusGraphFrameS
     }
 
     /** Every spec as tuned, in the sample's order; snapshot-backed, so a tuning edit changes it. */
-    val currentSpecs: List<MorpheusGraphSpec> get() = sample.specs.map { tunedSpecs.getValue(it.name) }
+    val currentSpecs: List<MorpheusGraphSpec> get() = sample.specs.mapNotNull { tunedSpecs[it.name] }
 
     /** True once any spec, morph easing or the timing differs from its default. */
     val isTuned: Boolean
-        get() = sample.specs.any { tunedSpecs[it.name] != it.default } || sample.morphs.any { tunedEasings[it.name] != it.default } || timing != sample.timing
+        get() = sample.specs.any { spec -> tunedSpecs[spec.name]?.let { it != spec.default } == true } ||
+            sample.morphs.any { tunedEasings[it.name] != it.default } ||
+            timing != sample.timing
 
     /** Puts every spec, morph easing and the timing back to its default, as a capture renders it. */
     fun resetSpecs() {
-        sample.specs.forEach { tunedSpecs[it.name] = it.default }
+        sample.specs.forEach { if (it.name in tunedSpecs) tunedSpecs[it.name] = it.default }
         sample.morphs.forEach { tunedEasings[it.name] = it.default }
         timing = sample.timing
     }
@@ -83,6 +86,7 @@ internal class GallerySession(val sample: Sample, pageStats: MorpheusGraphFrameS
     suspend fun prepare() {
         preparation = try {
             sample.prepare()
+            sample.specs.forEach { tunedSpecs.getOrPut(it.name) { it.default } }
             Preparation.Done
         } catch (cancellation: CancellationException) {
             throw cancellation

@@ -21,7 +21,7 @@ import kotlin.time.Duration
  * a sample with morphs has a timing, one without has none. [content] receives all of them through [SampleSpecs],
  * tuned in the gallery and at their defaults in a capture, and passes them to the sample composable as
  * plain parameters. A [galleryOnly] sample runs in the gallery but produces no media. [prepare] loads
- * anything asynchronous, such as an image, before [content] first composes.
+ * anything asynchronous, such as an image, before [content] first composes and before any spec's default is read.
  */
 class Sample(
     val id: String,
@@ -48,7 +48,7 @@ class Sample(
         require(morphs.isEmpty() == (timing == null)) { "Sample \"$id\" needs a timing exactly when it names morphs" }
     }
 
-    /** Every spec, morph easing and the timing at its default, as a capture renders it. */
+    /** Every spec, morph easing and the timing at its default, as a capture renders it; read it after [prepare]. */
     val defaultSpecs: SampleSpecs
         get() = SampleSpecs(specs.associate { it.name to it.default }, morphs.associate { it.name to it.default }, timing)
 
@@ -68,9 +68,16 @@ enum class SampleSection(val title: String) {
     Morphs("Morphs"),
 }
 
-/** A spec the gallery can tune, under the [name] its sample's content asks for it by. */
+/**
+ * A spec the gallery can tune, under the [name] its sample's content asks for it by. [default] is read only once the
+ * sample is prepared, so a spec holding something [Sample.prepare] loads, such as a mask, is given as a function.
+ */
 @Immutable
-data class TunableSpec(val name: String, val default: MorpheusGraphSpec)
+class TunableSpec(val name: String, provideDefault: () -> MorpheusGraphSpec) {
+    constructor(name: String, default: MorpheusGraphSpec) : this(name, { default })
+
+    val default: MorpheusGraphSpec by lazy(provideDefault)
+}
 
 /**
  * A morph whose easing the gallery can pick, under the [name] its sample's content asks for it by, such as

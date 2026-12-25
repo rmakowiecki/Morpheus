@@ -1,6 +1,7 @@
 package com.rossomak.morpheus
 
 import com.rossomak.morpheus.ShapePrimitive.Bloom
+import com.rossomak.morpheus.ShapePrimitive.Mask
 import com.rossomak.morpheus.ShapePrimitive.Pill
 import com.rossomak.morpheus.ShapePrimitive.Rect
 import com.rossomak.morpheus.ShapePrimitive.Ribbon
@@ -37,6 +38,8 @@ class MinDegreeInvariantTest {
         "thin arc" to { it.copy(shapes = listOf(Ring(thickness = 0.06f, startAngle = 200f, sweep = 140f))) },
         "rect, rotated" to { it.copy(shapes = listOf(Rect(width = 0.5f, height = 0.2f, rotation = 25f))) },
         "triangle" to { it.copy(shapes = listOf(Triangle())) },
+        "mask with a hole" to { it.copy(shapes = listOf(Mask(mask = framedHoleMask(rightSide = 1f)))) },
+        "mask + pill, rotated" to { it.copy(shapes = listOf(Mask(mask = framedHoleMask(rightSide = 1f), x = 0.35f, rotation = 30f), Pill(x = 0.7f, rotation = -30f))) },
         "ring + rect + triangle + pill" to {
             it.copy(
                 shapes = listOf(

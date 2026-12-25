@@ -1,8 +1,9 @@
-@file:Suppress("MagicNumber")
+@file:Suppress("MagicNumber", "TooManyFunctions") // One or a few functions per shape, all in one place.
 
 package com.rossomak.morpheus
 
 import com.rossomak.morpheus.ShapePrimitive.Bloom
+import com.rossomak.morpheus.ShapePrimitive.Mask
 import com.rossomak.morpheus.ShapePrimitive.Pill
 import com.rossomak.morpheus.ShapePrimitive.Rect
 import com.rossomak.morpheus.ShapePrimitive.Ribbon
@@ -165,6 +166,21 @@ internal fun triangleDensity(triangle: Triangle, width: Float, height: Float, x:
         cornerRadius = cornerRadius,
     )
     return solidDensity(depth, inradius, triangle.plateau)
+}
+
+internal fun maskDensity(shape: Mask, width: Float, height: Float, x: Float, y: Float): Float {
+    val longerSide = shape.size.coerceAtLeast(MIN_SHAPE_SIZE) * max(width, height)
+    val proportions = shape.mask.proportions
+    val frameWidth = if (proportions >= 1f) longerSide else longerSide * proportions
+    val frameHeight = if (proportions >= 1f) longerSide / proportions else longerSide
+    val cosine = cos(shape.rotation * DEGREES_TO_RADIANS)
+    val sine = sin(shape.rotation * DEGREES_TO_RADIANS)
+    val deltaX = x - shape.x * width
+    val deltaY = y - shape.y * height
+    val across = localX(deltaX, deltaY, cosine, sine) / frameWidth + 0.5f
+    val down = localY(deltaX, deltaY, cosine, sine) / frameHeight + 0.5f
+    if (across < 0f || across > 1f || down < 0f || down > 1f) return 0f
+    return shape.mask.densityAt(across, down)
 }
 
 /** [depth] is how far in from the rim the point is, in pixels. */
