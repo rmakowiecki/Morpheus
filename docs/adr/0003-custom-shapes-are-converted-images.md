@@ -29,4 +29,4 @@ reused, and compares specs to decide whether a still frame can be.
 ## Consequences
 
 - A mask's detail is bounded by its grid, and what reads on screen by the layer's cell density: strokes and gaps need
-  about 2 cells to read, 3 to be clean, at the default edge length.
+  about 2 cells to read, 3 to be clean, at the default `maxEdgeFactor` of 2.2.

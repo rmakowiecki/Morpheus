@@ -28,25 +28,27 @@ public fun ImageBitmap.toMorpheusGraphMask(source: MorpheusGraphMaskSource = Mor
     }
 
     val longerSide = max(width, height)
-    val columns = if (longerSide <= MAX_MASK_VALUES_PER_SIDE) width else (width * MAX_MASK_VALUES_PER_SIDE.toFloat() / longerSide).roundToInt()
-    val rows = if (longerSide <= MAX_MASK_VALUES_PER_SIDE) height else (height * MAX_MASK_VALUES_PER_SIDE.toFloat() / longerSide).roundToInt()
-    val gridColumns = columns.coerceAtLeast(1)
-    val gridRows = rows.coerceAtLeast(1)
+    val columns = gridSide(width, longerSide)
+    val rows = gridSide(height, longerSide)
 
     // Each value averages every pixel it covers, so a thin stroke dims instead of being skipped.
-    val values = FloatArray(gridColumns * gridRows)
-    val covered = IntArray(values.size)
+    val values = FloatArray(columns * rows)
+    val coveredPixelCounts = IntArray(values.size)
     for (y in 0 until height) {
-        val rowStart = y * gridRows / height * gridColumns
+        val rowStart = y * rows / height * columns
         for (x in 0 until width) {
-            val value = rowStart + x * gridColumns / width
-            values[value] += densityOf(pixels[y * width + x], usesAlpha)
-            covered[value]++
+            val valueIndex = rowStart + x * columns / width
+            values[valueIndex] += densityOf(pixels[y * width + x], usesAlpha)
+            coveredPixelCounts[valueIndex]++
         }
     }
-    for (value in values.indices) values[value] = min(values[value] / covered[value], 1f)
-    return MorpheusGraphMask(gridColumns, gridRows, values, proportions = width.toFloat() / height)
+    for (valueIndex in values.indices) values[valueIndex] = min(values[valueIndex] / coveredPixelCounts[valueIndex], 1f)
+    return MorpheusGraphMask(columns, rows, values, proportions = width.toFloat() / height)
 }
+
+/** How many values a [side] of an image gets, where its [longerSide] gets at most [MAX_MASK_VALUES_PER_SIDE]. */
+private fun gridSide(side: Int, longerSide: Int): Int =
+    if (longerSide <= MAX_MASK_VALUES_PER_SIDE) side else (side * MAX_MASK_VALUES_PER_SIDE.toFloat() / longerSide).roundToInt().coerceAtLeast(1)
 
 /** [argb] isn't premultiplied, as [ImageBitmap.readPixels] gives it. */
 private fun densityOf(argb: Int, usesAlpha: Boolean): Float {

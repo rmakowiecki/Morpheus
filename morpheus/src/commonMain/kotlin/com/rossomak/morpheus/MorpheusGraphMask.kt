@@ -3,6 +3,7 @@
 package com.rossomak.morpheus
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.util.lerp
 
 /**
  * An image converted to densities, ready for [ShapePrimitive.Mask]: a small grid of values from 0 to 1 and the image's
@@ -39,9 +40,9 @@ public class MorpheusGraphMask internal constructor(
         val right = minOf(left + 1, columns - 1)
         val bottom = minOf(top + 1, rows - 1)
         val toRight = column - left
-        val upper = values[top * columns + left] + (values[top * columns + right] - values[top * columns + left]) * toRight
-        val lower = values[bottom * columns + left] + (values[bottom * columns + right] - values[bottom * columns + left]) * toRight
-        return upper + (lower - upper) * (row - top)
+        val upper = lerp(values[top * columns + left], values[top * columns + right], toRight)
+        val lower = lerp(values[bottom * columns + left], values[bottom * columns + right], toRight)
+        return lerp(upper, lower, row - top)
     }
 
     override fun equals(other: Any?): Boolean = this === other ||
