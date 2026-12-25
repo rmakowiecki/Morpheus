@@ -188,6 +188,18 @@ public sealed interface ShapePrimitive {
         val size: Float = MASK_DEFAULT_SIZE,
         /** Clockwise turn around the center, in degrees; 0 is upright. */
         val rotation: Float = 0f,
+        /**
+         * How soft the rim is, as on [Rect] and [Triangle]: the image's density thins inward from its outline, the rim being
+         * where the image turns empty, and is left alone from a depth of `1 - plateau`, as a share of the depth at the
+         * deepest point. The default of 1 leaves the image's own edges as drawn, unlike the other solids'. One taper
+         * covers the whole image, so a low value thins narrow strokes before wide ones.
+         */
+        val plateau: Float = 1f,
+        /**
+         * Swaps dense and empty inside the image's frame; outside it stays empty. Transparent margins become dense
+         * too: for a transparent logo whose automatic guess was wrong, choose the [MorpheusGraphMaskSource] instead.
+         */
+        val invert: Boolean = false,
     ) : ShapePrimitive
 }
 

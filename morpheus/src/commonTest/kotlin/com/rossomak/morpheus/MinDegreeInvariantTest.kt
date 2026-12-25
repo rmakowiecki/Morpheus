@@ -40,6 +40,7 @@ class MinDegreeInvariantTest {
         "triangle" to { it.copy(shapes = listOf(Triangle())) },
         "mask with a hole" to { it.copy(shapes = listOf(Mask(mask = framedHoleMask(rightSide = 1f)))) },
         "mask + pill, rotated" to { it.copy(shapes = listOf(Mask(mask = framedHoleMask(rightSide = 1f), x = 0.35f, rotation = 30f), Pill(x = 0.7f, rotation = -30f))) },
+        "mask, softened and inverted" to { it.copy(shapes = listOf(Mask(mask = framedHoleMask(rightSide = 1f), plateau = 0.3f, invert = true))) },
         "ring + rect + triangle + pill" to {
             it.copy(
                 shapes = listOf(

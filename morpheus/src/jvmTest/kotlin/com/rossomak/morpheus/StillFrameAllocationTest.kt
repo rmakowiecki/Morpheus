@@ -188,11 +188,11 @@ class StillFrameAllocationTest {
         )
 
         /** A new mask and spec on every call, all equal. */
-        fun maskSpec() = MorpheusGraphSpec(
+        fun maskSpec(plateau: Float = 1f) = MorpheusGraphSpec(
             seed = 9,
             layers = listOf(
                 MorpheusGraphLayerSpec(
-                    shapes = listOf(ShapePrimitive.Mask(mask = MorpheusGraphMask(columns = 64, rows = 64, values = FloatArray(64 * 64) { it % 64 / 63f }))),
+                    shapes = listOf(ShapePrimitive.Mask(mask = MorpheusGraphMask(columns = 64, rows = 64, values = FloatArray(64 * 64) { it % 64 / 63f }), plateau = plateau)),
                     density = 60f,
                 ),
             ),
@@ -204,6 +204,7 @@ class StillFrameAllocationTest {
             Case("heroPills solid", heroPills, MorpheusGraphFill.Solid(Color.White)),
             Case("heroPills gradient", heroPills, GRADIENT),
             Case("mask solid", maskSpec(), MorpheusGraphFill.Solid(Color.White)),
+            Case("softened mask solid", maskSpec(plateau = 0.5f), MorpheusGraphFill.Solid(Color.White)),
         )
 
         val threads = ManagementFactory.getThreadMXBean() as ThreadMXBean

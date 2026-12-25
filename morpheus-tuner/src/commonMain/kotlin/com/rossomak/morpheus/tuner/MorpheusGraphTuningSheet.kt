@@ -229,6 +229,9 @@ private fun ShapeCard(
                         onValueChange = { onPrimitiveChange(slider.write(primitive, it)) },
                     )
                 }
+                if (primitive is Mask) {
+                    SwitchRow(label = "Invert", checked = primitive.invert, onCheckedChange = { onPrimitiveChange(primitive.copy(invert = it)) })
+                }
             }
         }
     }
@@ -371,6 +374,7 @@ private fun primitiveSliders(primitive: ShapePrimitive): List<PrimitiveSlider<Sh
         PrimitiveSlider("Weight", 0f..1f, { it.weight }, { shape, value -> shape.copy(weight = value) }),
         PrimitiveSlider("Size (longer side)", 0.02f..1.5f, { it.size }, { shape, value -> shape.copy(size = value) }),
         PrimitiveSlider("Rotation (°)", -180f..180f, { it.rotation }, { shape, value -> shape.copy(rotation = value) }),
+        PrimitiveSlider("Plateau (0 fades to center, 1 hard edge)", 0f..1f, { it.plateau }, { shape, value -> shape.copy(plateau = value) }),
         PrimitiveSlider("Center x", 0f..1f, { it.x }, { shape, value -> shape.copy(x = value) }),
         PrimitiveSlider("Center y", 0f..1f, { it.y }, { shape, value -> shape.copy(y = value) }),
     )
