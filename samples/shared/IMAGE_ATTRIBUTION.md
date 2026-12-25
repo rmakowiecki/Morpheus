@@ -10,7 +10,7 @@
 - Retrieved: 2026-10-29
 - Changes: scaled to 1024 px on the long side and recompressed as JPEG.
 
-`src/commonMain/composeResources/drawable/image_mask.png` is the greyscale crescent moon, stars and lettering the `image-mask` sample draws.
+`src/commonMain/composeResources/drawable/image_mask.png` is the greyscale crescent moon, dots and lettering the `image-mask` sample draws.
 
 - Author: the Morpheus project
 - Source: drawn for this repository by a script; no third-party artwork

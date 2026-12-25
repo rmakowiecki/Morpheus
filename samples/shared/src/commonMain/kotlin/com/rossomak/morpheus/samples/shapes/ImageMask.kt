@@ -55,8 +55,8 @@ internal val imageMaskSample = Sample(
     id = "image-mask",
     title = "Image mask",
     summary = "A greyscale image drawn as a graph.",
-    description = "A crescent moon, three stars and a word, taken from a greyscale image converted once into a mask. The brightness there is the density: the " +
-        "darker parts of the moon and stars hold fewer nodes, not fainter ones.",
+    description = "A crescent moon, three dots and a word, taken from a greyscale image converted once into a mask. The brightness there is the density: the " +
+        "darker parts of the moon and dots hold fewer nodes, not fainter ones.",
     section = SampleSection.Shapes,
     recipe = CaptureRecipe(canvasSize = SquareCanvas),
     specs = listOf(TunableSpec(IMAGE_MASK, ::imageMaskSpec)),
