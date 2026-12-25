@@ -260,9 +260,10 @@ internal class MorpheusGraphHolder {
     fun layersFor(morph: MorpheusGraphMorph, fill: MorpheusGraphFill): List<MorphLayer> {
         if (morph != lastMorph || fill != lastFill) {
             lastLayers = morphLayers(morph, fill)
-            lastMorph = morph
             lastFill = fill
         }
+        // Kept even when equal, so a recreated morph is compared by its contents, a mask's included, only once.
+        lastMorph = morph
         return lastLayers
     }
 

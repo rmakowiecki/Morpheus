@@ -40,6 +40,7 @@ import com.rossomak.morpheus.MorpheusGraphPresets
 import com.rossomak.morpheus.MorpheusGraphSpec
 import com.rossomak.morpheus.ShapePrimitive
 import com.rossomak.morpheus.ShapePrimitive.Bloom
+import com.rossomak.morpheus.ShapePrimitive.Mask
 import com.rossomak.morpheus.ShapePrimitive.Pill
 import com.rossomak.morpheus.ShapePrimitive.Rect
 import com.rossomak.morpheus.ShapePrimitive.Ribbon
@@ -287,6 +288,7 @@ private val ShapePrimitive.kindName: String
         is Ring -> "Ring"
         is Rect -> "Rect"
         is Triangle -> "Triangle"
+        is Mask -> "Mask"
     }
 
 /** What each add chip inserts: a centered bloom rather than another corner one, so it shows up at once. */
@@ -362,6 +364,13 @@ private fun primitiveSliders(primitive: ShapePrimitive): List<PrimitiveSlider<Sh
         PrimitiveSlider("Rotation (°)", -180f..180f, { it.rotation }, { shape, value -> shape.copy(rotation = value) }),
         PrimitiveSlider("Corner radius", 0f..0.5f, { it.cornerRadius }, { shape, value -> shape.copy(cornerRadius = value) }),
         PrimitiveSlider("Plateau (0 fades to center, 1 hard edge)", 0f..1f, { it.plateau }, { shape, value -> shape.copy(plateau = value) }),
+        PrimitiveSlider("Center x", 0f..1f, { it.x }, { shape, value -> shape.copy(x = value) }),
+        PrimitiveSlider("Center y", 0f..1f, { it.y }, { shape, value -> shape.copy(y = value) }),
+    )
+    is Mask -> listOf<PrimitiveSlider<Mask>>(
+        PrimitiveSlider("Weight", 0f..1f, { it.weight }, { shape, value -> shape.copy(weight = value) }),
+        PrimitiveSlider("Size (longer side)", 0.02f..1.5f, { it.size }, { shape, value -> shape.copy(size = value) }),
+        PrimitiveSlider("Rotation (°)", -180f..180f, { it.rotation }, { shape, value -> shape.copy(rotation = value) }),
         PrimitiveSlider("Center x", 0f..1f, { it.x }, { shape, value -> shape.copy(x = value) }),
         PrimitiveSlider("Center y", 0f..1f, { it.y }, { shape, value -> shape.copy(y = value) }),
     )

@@ -26,7 +26,9 @@ private val CometDefaults = MorpheusGraphComets()
  *
  * The pasted source names `Color`, `Offset`, `GradientStop`, `EdgeRule`, `ShapePrimitive` and `MorpheusGraphComets` unqualified,
  * so the file it lands in needs their imports. A [MorpheusGraphFill.Custom] is code of the caller's own and
- * exports as `null`, which on a layer means it inherits the spec's or the surface's fill instead.
+ * exports as `null`, which on a layer means it inherits the spec's or the surface's fill instead. A
+ * [ShapePrimitive.Mask]'s image is the caller's own too, so it exports as `mask = mask`: declare `mask` yourself, from your
+ * converted image.
  */
 public fun MorpheusGraphSpec.toKotlinSource(): String {
     val defaults = MorpheusGraphLayerSpec().sourceArguments()
@@ -176,11 +178,23 @@ private fun ShapePrimitive.toSource(): String {
             "cornerRadius" to (cornerRadius to TriangleDefaults.cornerRadius),
             "plateau" to (plateau to TriangleDefaults.plateau),
         )
+        is ShapePrimitive.Mask -> {
+            val defaults = ShapePrimitive.Mask(mask = mask)
+            listOf(
+                "weight" to (weight to defaults.weight),
+                "x" to (x to defaults.x),
+                "y" to (y to defaults.y),
+                "size" to (size to defaults.size),
+                "rotation" to (rotation to defaults.rotation),
+            )
+        }
     }
     val changed = arguments.filter { (_, values) -> values.first != values.second }
-    return changed.joinToString(separator = ", ", prefix = "ShapePrimitive.${this::class.simpleName}(", postfix = ")") { (name, values) ->
-        "$name = ${values.first.toSource()}"
-    }
+        .map { (name, values) -> "$name = ${values.first.toSource()}" }
+        .toMutableList()
+    // A mask has no default and no literal form, so it is always written, after the weight as the constructor has it.
+    if (this is ShapePrimitive.Mask) changed.add(if (changed.firstOrNull()?.startsWith("weight ") == true) 1 else 0, MASK_PLACEHOLDER)
+    return changed.joinToString(separator = ", ", prefix = "ShapePrimitive.${this::class.simpleName}(", postfix = ")")
 }
 
 /** A Kotlin float literal rounded to three decimals, trailing zeros trimmed: `0.5f`, `2.0f`. */
@@ -191,6 +205,7 @@ internal fun Float.toSource(): String = toFixed(SOURCE_DECIMALS).trimEnd('0').le
 /** The color's ARGB as eight uppercase hex digits, alpha first: `FF2A2E8F`. */
 internal fun Color.toArgbHex(): String = toArgb().toUInt().toString(HEX_RADIX).uppercase().padStart(ARGB_HEX_DIGITS, '0')
 
+private const val MASK_PLACEHOLDER = "mask = mask /* your image, converted with toMorpheusGraphMask() */"
 private const val SOURCE_DECIMALS = 3
 private const val HEX_RADIX = 16
 private const val ARGB_HEX_DIGITS = 8

@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.sun.management.ThreadMXBean
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
 import java.lang.management.ManagementFactory
 import java.util.IdentityHashMap
 import kotlin.test.Test
@@ -40,6 +41,20 @@ class StillFrameAllocationTest {
             if (bytes != 0L) failures += "${case.name}: $bytes bytes over $MEASURED_FRAMES frames; one frame, step by step: ${frames.breakdown()}"
         }
         withClue(failures.joinToString("\n")) { failures.shouldBeEmpty() }
+    }
+
+    @Test
+    fun `a still frame with a mask recreated with equal contents allocates nothing`() {
+        val frames = StillFrames(Case("mask", maskSpec(), MorpheusGraphFill.Solid(Color.White)))
+        repeat(WARM_UP_FRAMES) { frames.prepare() }
+        frames.show(maskSpec())
+        repeat(WARM_UP_FRAMES) { frames.prepare() }
+
+        var bytes = allocatedBy { repeat(MEASURED_FRAMES) { frames.prepare() } }
+        var windows = 1
+        while (bytes != 0L && windows++ < MEASURED_WINDOWS) bytes = allocatedBy { repeat(MEASURED_FRAMES) { frames.prepare() } }
+
+        withClue("one frame, step by step: ${frames.breakdown()}") { bytes shouldBe 0L }
     }
 
     @Test
@@ -92,13 +107,18 @@ class StillFrameAllocationTest {
     private class StillFrames(private val case: Case) {
         private val canvas = BenchmarkCanvas.Recipe
         private val size = canvas.size
-        private val state = MorpheusGraphMorphState(case.spec)
+        private var state = MorpheusGraphMorphState(case.spec)
         private val holder = MorpheusGraphHolder()
         private val drawScope = CanvasDrawScope()
         private val bitmapCanvas = Canvas(ImageBitmap(canvas.width.toInt(), canvas.height.toInt()))
         private val density = Density(canvas.pxPerDp)
         private var frame = 0
         private var time = 0f
+
+        /** Draws [spec] from the next frame on, as a caller that recreated it would. */
+        fun show(spec: MorpheusGraphSpec) {
+            state = MorpheusGraphMorphState(spec)
+        }
 
         fun prepare() {
             time = frame++ / FPS
@@ -166,11 +186,24 @@ class StillFrameAllocationTest {
             stops = listOf(GradientStop(0f, Color(0xFF6A5AE0)), GradientStop(0.6f, Color(0xFF2EC4B6)), GradientStop(1f, Color(0xFFFF9F1C))),
             angleDegrees = 30f,
         )
+
+        /** A new mask and spec on every call, all equal. */
+        fun maskSpec() = MorpheusGraphSpec(
+            seed = 9,
+            layers = listOf(
+                MorpheusGraphLayerSpec(
+                    shapes = listOf(ShapePrimitive.Mask(mask = MorpheusGraphMask(columns = 64, rows = 64, values = FloatArray(64 * 64) { it % 64 / 63f }))),
+                    density = 60f,
+                ),
+            ),
+        )
+
         val CASES = listOf(
             Case("ribbonMesh solid", MorpheusGraphPresets.ribbonMesh, MorpheusGraphFill.Solid(Color.White)),
             Case("ribbonMesh gradient", MorpheusGraphPresets.ribbonMesh, GRADIENT),
             Case("heroPills solid", heroPills, MorpheusGraphFill.Solid(Color.White)),
             Case("heroPills gradient", heroPills, GRADIENT),
+            Case("mask solid", maskSpec(), MorpheusGraphFill.Solid(Color.White)),
         )
 
         val threads = ManagementFactory.getThreadMXBean() as ThreadMXBean

@@ -74,6 +74,23 @@ class StillFrameCacheTest {
         }
     }
 
+    @Test
+    fun `a mask recreated with equal contents keeps the still frame`() {
+        fun maskSpec() = heroPills.copy(layers = heroPills.layers.map { it.copy(shapes = listOf(ShapePrimitive.Mask(mask = framedHoleMask()))) })
+        val run = Run(cachesStillFrames = true)
+        run.advance(Frame(GalleryLoop.still(maskSpec())))
+        val missesBefore = run.fields.mapValues { it.value.stillFrameCacheMisses }
+
+        run.advance(Frame(GalleryLoop.still(maskSpec())))
+
+        run.fields.forEach { (key, field) ->
+            withClue("layer $key") {
+                field.stillFrameCacheMisses shouldBe missesBefore.getValue(key)
+                field.shapeDensitiesEvaluated shouldBe 0
+            }
+        }
+    }
+
     private fun still(spec: MorpheusGraphSpec): List<Frame> = List(STILL_FRAMES) { Frame(GalleryLoop.still(spec)) }
 
     /** A morph from [from] to [to] run end to end in tenths. */

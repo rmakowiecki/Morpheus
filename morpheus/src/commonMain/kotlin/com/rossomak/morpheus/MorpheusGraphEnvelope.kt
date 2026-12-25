@@ -3,6 +3,7 @@
 package com.rossomak.morpheus
 
 import com.rossomak.morpheus.ShapePrimitive.Bloom
+import com.rossomak.morpheus.ShapePrimitive.Mask
 import com.rossomak.morpheus.ShapePrimitive.Pill
 import com.rossomak.morpheus.ShapePrimitive.Rect
 import com.rossomak.morpheus.ShapePrimitive.Ribbon
@@ -66,6 +67,7 @@ internal class MorpheusGraphEnvelope(private val seed: Int) {
                 is Ring -> ringDensity(primitive, width, height, x, y)
                 is Rect -> rectDensity(primitive, width, height, x, y)
                 is Triangle -> triangleDensity(primitive, width, height, x, y)
+                is Mask -> maskDensity(primitive, width, height, x, y)
             }
             density = max(density, weight * falloff)
         }
@@ -74,7 +76,7 @@ internal class MorpheusGraphEnvelope(private val seed: Int) {
 
     /**
      * How near the point is to the shape, from 0 (the far side of the surface) to 1 (on a ribbon's
-     * center line, a bloom's, rectangle's or triangle's center, a pill's axis or a ring's curve), as the
+     * center line, a bloom's, rectangle's, triangle's or mask's center, a pill's axis or a ring's curve), as the
      * strongest weighted shape like [densityAt]. Uniform is equally near everywhere.
      */
     fun closenessAt(spec: MorpheusGraphLayerSpec, width: Float, height: Float, x: Float, y: Float): Float {
@@ -93,6 +95,7 @@ internal class MorpheusGraphEnvelope(private val seed: Int) {
                 is Ring -> closenessOf(ringCurveDistance(primitive, width, height, x, y), width, height)
                 is Rect -> centerCloseness(primitive.x, primitive.y, width, height, x, y)
                 is Triangle -> centerCloseness(primitive.x, primitive.y, width, height, x, y)
+                is Mask -> centerCloseness(primitive.x, primitive.y, width, height, x, y)
             }
             closeness = max(closeness, weight * nearness)
         }

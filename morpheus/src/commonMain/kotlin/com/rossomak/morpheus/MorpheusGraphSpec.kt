@@ -56,6 +56,7 @@ private const val TRIANGLE_DEFAULT_WIDTH = 0.35f
 private const val TRIANGLE_DEFAULT_HEIGHT = 0.3f
 private const val TRIANGLE_DEFAULT_CORNER_RADIUS = 0.03f
 private const val SOLID_DEFAULT_PLATEAU = 0.8f
+private const val MASK_DEFAULT_SIZE = 0.5f
 
 /**
  * One shape: a density field over the surface, from 0 to 1, scaled by [weight]. A
@@ -170,6 +171,23 @@ public sealed interface ShapePrimitive {
         val cornerRadius: Float = TRIANGLE_DEFAULT_CORNER_RADIUS,
         /** Share of the inradius held at full density: 0 = fades up to the center, 1 = a hard edge. */
         val plateau: Float = SOLID_DEFAULT_PLATEAU,
+    ) : ShapePrimitive
+
+    /**
+     * An image of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the image's
+     * proportions on any surface, and its transparent margins count toward [size].
+     */
+    public data class Mask(
+        override val weight: Float = 1f,
+        /** The converted image; see [toMorpheusGraphMask]. */
+        val mask: MorpheusGraphMask,
+        /** The image's center, as fractions of width and height. */
+        val x: Float = 0.5f,
+        val y: Float = 0.5f,
+        /** The image's longer side, as a fraction of the surface's longer side; at least 0.01. */
+        val size: Float = MASK_DEFAULT_SIZE,
+        /** Clockwise turn around the center, in degrees; 0 is upright. */
+        val rotation: Float = 0f,
     ) : ShapePrimitive
 }
 
