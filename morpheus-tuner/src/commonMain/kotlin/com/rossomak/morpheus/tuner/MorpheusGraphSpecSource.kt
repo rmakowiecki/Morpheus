@@ -189,12 +189,12 @@ private fun ShapePrimitive.toSource(): String {
             )
         }
     }
-    val changed = arguments.filter { (_, values) -> values.first != values.second }
+    val written = arguments.filter { (_, values) -> values.first != values.second }
         .map { (name, values) -> "$name = ${values.first.toSource()}" }
         .toMutableList()
     // A mask has no default and no literal form, so it is always written, after the weight as the constructor has it.
-    if (this is ShapePrimitive.Mask) changed.add(if (weight == ShapePrimitive.Mask(mask = mask).weight) 0 else 1, MASK_PLACEHOLDER)
-    return changed.joinToString(separator = ", ", prefix = "ShapePrimitive.${this::class.simpleName}(", postfix = ")")
+    if (this is ShapePrimitive.Mask) written.add(written.indexOfLast { it.startsWith("weight = ") } + 1, MASK_PLACEHOLDER)
+    return written.joinToString(separator = ", ", prefix = "ShapePrimitive.${this::class.simpleName}(", postfix = ")")
 }
 
 /** A Kotlin float literal rounded to three decimals, trailing zeros trimmed: `0.5f`, `2.0f`. */

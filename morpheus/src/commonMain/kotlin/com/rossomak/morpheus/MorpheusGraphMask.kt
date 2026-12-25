@@ -7,8 +7,7 @@ import androidx.compose.ui.util.lerp
 
 /**
  * An image converted to densities, ready for [ShapePrimitive.Mask]: a small grid of values from 0 to 1 and the image's
- * proportions. It never changes, so one mask can serve any number of shapes, layers and specs. Not the colour a layer
- * is drawn in before it is recoloured.
+ * proportions. It never changes, so one mask can serve any number of shapes, layers and specs.
  *
  * Two masks with the same contents are equal, so recreating one leaves a graph as it is.
  */

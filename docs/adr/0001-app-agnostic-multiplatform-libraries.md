@@ -20,7 +20,7 @@ which consumers include as a Gradle composite build until the modules are publis
 - strict explicit API mode;
 - JetBrains Compose Multiplatform artifacts through the version catalog. The `org.jetbrains.compose`
   Gradle plugin is applied only so the wasmJs tests get Skiko's wasm runtime; dependencies never go
-  through its `compose.*` accessors;
+  through its `compose.*` accessors, except `compose.desktop.currentOs` in JVM tests, which picks the host's native runtime;
 - the usual Spotless, detekt and Lint.
 
 The one exception is `:morpheus-playground`, a desktop JVM app that hosts the tuner and uses the
