@@ -2,7 +2,10 @@
 
 package com.rossomak.morpheus.samples.shapes
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.rossomak.morpheus.MorpheusGraphMask
@@ -34,21 +37,26 @@ object ImageMaskSource {
 
 private fun imageMaskSpec(): MorpheusGraphSpec {
     val mask = checkNotNull(ImageMaskSource.mask) { "The image mask sample must be prepared first" }
-    return MorpheusGraphSpec(seed = 9, layers = listOf(shapeSampleLayer.copy(shapes = listOf(Mask(mask = mask, size = 0.9f)))))
+    return MorpheusGraphSpec(seed = 9, layers = listOf(shapeSampleLayer.copy(shapes = listOf(Mask(mask = mask, size = 1f)))))
 }
 
-/** A graph in the shape of a greyscale image: the darker a part of the image, the fewer nodes it holds. */
+/** A graph in the shape of a greyscale image: the darker a part of the image, the fewer nodes it holds. Empty until the image is loaded. */
 @Composable
-fun ImageMaskSample(modifier: Modifier = Modifier, spec: MorpheusGraphSpec = remember { imageMaskSpec() }) {
-    SampleGraph(spec, modifier)
+fun ImageMaskSample(modifier: Modifier = Modifier, spec: MorpheusGraphSpec? = null) {
+    val mask by produceState(ImageMaskSource.mask) {
+        ImageMaskSource.load()
+        value = ImageMaskSource.mask
+    }
+    val shown = spec ?: remember(mask) { mask?.let { imageMaskSpec() } }
+    if (shown == null) Box(modifier) else SampleGraph(shown, modifier)
 }
 
 internal val imageMaskSample = Sample(
     id = "image-mask",
     title = "Image mask",
-    summary = "A soft greyscale image drawn as a graph.",
-    description = "A crescent moon and three stars, taken from a greyscale image converted once into a mask. The brightness there is the density: the soft rims " +
-        "and the darker parts of the moon hold fewer nodes, not fainter ones.",
+    summary = "A greyscale image drawn as a graph.",
+    description = "A crescent moon, three stars and a word, taken from a greyscale image converted once into a mask. The brightness there is the density: the " +
+        "darker parts of the moon and stars hold fewer nodes, not fainter ones.",
     section = SampleSection.Shapes,
     recipe = CaptureRecipe(canvasSize = SquareCanvas),
     specs = listOf(TunableSpec(IMAGE_MASK, ::imageMaskSpec)),
