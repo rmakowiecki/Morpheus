@@ -17,7 +17,8 @@ across.
 
 - **Morphs.** A graph turns into another one without a cut. Layers of one morph family keep every node in place
   and only reshape and recolor; other layers dissolve.
-- **Shapes.** Pills, ribbons, blooms, rings, rects and triangles, alone or combined, on as many layers as you like.
+- **Shapes.** Pills, ribbons, blooms, rings, rects, triangles and [your own images and vectors](#a-shape-of-your-own),
+  alone or combined, on as many layers as you like.
 - **Fills.** Solid, linear and radial fills that blend through a morph, or any `Brush`, shaders included.
 - **Comets.** Bright heads carry light from the old shape to the new one while a morph runs. They matter most when
   the old and new shapes don't overlap: the comets carry the light from the nodes that leave to the nodes that arrive,
@@ -81,6 +82,65 @@ Flip `showBloom` from anywhere, such as a selected tab, and the graph morphs fro
 
 To find a look of your own, tune any sample in the [live demo](https://rmakowiecki.github.io/Morpheus/), then press
 **Copy as Kotlin** in its Tune pane to copy the tuned spec.
+
+### A shape of your own
+
+A mask turns an image or a vector into a shape. Convert it once and keep the mask: converting reads every pixel, and
+one mask can serve any number of shapes, layers and specs.
+
+From an image your app has already decoded:
+
+```kotlin
+@Composable
+fun ImageGraph(image: ImageBitmap, modifier: Modifier = Modifier) {
+    val spec = remember(image) {
+        val shape = ShapePrimitive.Mask(mask = image.toMorpheusGraphMask(), size = 0.8f)
+        MorpheusGraphSpec(seed = 7, layers = listOf(MorpheusGraphLayerSpec(density = 90f, envelopeFloor = 0f, shapes = listOf(shape))))
+    }
+    Box(modifier.fillMaxSize().morpheusGraphBackground(spec))
+}
+```
+
+From an `ImageVector`:
+
+```kotlin
+@Composable
+fun VectorGraph(vector: ImageVector, modifier: Modifier = Modifier) {
+    val spec = remember(vector) {
+        val shape = ShapePrimitive.Mask(mask = vector.toMorpheusGraphMask(), size = 0.8f)
+        MorpheusGraphSpec(seed = 7, layers = listOf(MorpheusGraphLayerSpec(density = 90f, envelopeFloor = 0f, shapes = listOf(shape))))
+    }
+    Box(modifier.fillMaxSize().morpheusGraphBackground(spec))
+}
+```
+
+Outside a composable, keep the mask in a `by lazy` value: in the browser a conversion needs Skia, which Compose loads
+before its first composition, but after plain top-level values may have been read.
+
+A `Path` converts the same way. An image's and a vector's margins count toward `size`; a path has none, since its frame
+is its bounding box.
+
+**What becomes dense.** Where the picture has any transparency, its alpha is the density; otherwise its brightness is,
+with white dense. Pass a `MorpheusGraphMaskSource` to choose yourself. Grey, or half-transparent, means fewer nodes, not
+fainter ones.
+
+**SVG.** Compose's resource loader
+[doesn't read SVG on Android](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-resources-usage.html): it
+throws at runtime. Two routes work on every platform:
+
+- Convert the SVG to an XML vector, for example with Android Studio's Vector Asset tool, and load it with
+  `vectorResource`, which gives an `ImageVector`.
+- Copy the path data, the `d` attribute, and convert the path:
+  `PathParser().parsePathString(pathData).toPath().toMorpheusGraphMask()`. If the SVG says `fill-rule="evenodd"`, set the
+  path's `fillType` to `PathFillType.EvenOdd` first.
+
+**Choosing a readable size.** What reads is measured in cells, and a layer's `density` is the number of cells along the
+window's longer side. At the default `maxEdgeFactor` of 2.2, strokes and gaps need at least 2 cells to read, and 3 to be
+clean; narrower strokes break up, and edges bridge narrower gaps.
+
+For example, take a logo whose thinnest stroke and narrowest gap are 1/24 of its longer side, on a graph that fills the
+window. For 3 cells across them the whole logo needs 3 × 24 = 72 cells, and it covers `size` × `density` of them: a
+`size` of 0.8 with a `density` of 90 gives exactly 72. A smaller logo needs a higher density.
 
 ## Modules
 
@@ -146,7 +206,7 @@ Guides for each module are coming. Until then:
 
 - [Releases](https://github.com/rmakowiecki/Morpheus/releases) lists what changed.
 - [`docs/benchmark.md`](docs/benchmark.md) measures what a frame costs.
-- [`CONTEXT.md`](CONTEXT.md) defines the words used here: graph, spec, seed, layer, mesh, cell, node, edge, edge rule, shape, density, fill chance, surface, window, preset, fill, glow, hot node, morph, morph family, presence, dissolve and comet.
+- [`CONTEXT.md`](CONTEXT.md) defines the words used here: graph, spec, seed, layer, mesh, cell, node, edge, edge rule, shape, mask, density, fill chance, surface, window, preset, fill, glow, hot node, morph, morph family, presence, dissolve and comet.
 
 ## Contributing
 
