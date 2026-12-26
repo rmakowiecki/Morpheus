@@ -175,7 +175,8 @@ public sealed interface ShapePrimitive {
 
     /**
      * An image of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the image's
-     * proportions on any surface, and its transparent margins count toward [size].
+     * proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as in
+     * a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
      */
     public data class Mask(
         override val weight: Float = 1f,
