@@ -40,16 +40,14 @@ private const val STEPS_PER_CURVE = 64
  */
 public fun Path.toMorpheusGraphMask(): MorpheusGraphMask {
     val frame = drawnBounds()
-    require(frame != null && frame.width > 0f && frame.height > 0f) { "An empty path, or one that encloses no area, can't make a mask" }
+    require(frame != null && frame.width > 0f && frame.height > 0f) { "An empty path, or one without a width or a height, can't make a mask" }
     return maskOfDrawing(frame, MorpheusGraphMaskSource.Alpha) { drawPath(this@toMorpheusGraphMask, Color.Black) }
 }
 
 /**
  * Converts this vector into a mask for [ShapePrimitive.Mask]. It is drawn once, in its own colours and tint, then
  * converted as an image is, with [source] choosing what becomes the density. The mask's frame is the viewport, so
- * margins count. It is never mirrored for right-to-left layouts. Call it once and keep the result, for example with
- * `remember` or in a top-level `by lazy` value: in the browser it can only draw once Compose has loaded Skia, which a
- * plain top-level value may come before.
+ * margins count. It is never mirrored for right-to-left layouts. Call it once and keep the result, as for a [Path].
  */
 public fun ImageVector.toMorpheusGraphMask(source: MorpheusGraphMaskSource = MorpheusGraphMaskSource.Auto): MorpheusGraphMask {
     require(viewportWidth > 0f && viewportHeight > 0f) { "A vector with a viewport of $viewportWidth by $viewportHeight can't make a mask" }
@@ -146,32 +144,31 @@ private fun Path.drawnBounds(): Rect? {
         }
         for (step in 0..steps) {
             val progress = step / steps.toFloat()
-            val x = segment.coordinateAt(progress, axis = 0)
-            val y = segment.coordinateAt(progress, axis = 1)
-            left = min(left, x)
-            top = min(top, y)
-            right = max(right, x)
-            bottom = max(bottom, y)
+            val point = segment.pointAt(progress)
+            left = min(left, point.x)
+            top = min(top, point.y)
+            right = max(right, point.x)
+            bottom = max(bottom, point.y)
         }
     }
     return if (left <= right && top <= bottom) Rect(left, top, right, bottom) else null
 }
 
-/** The point [progress] of the way along this line or curve, on one [axis]: 0 for x, 1 for y. */
-private fun PathSegment.coordinateAt(progress: Float, axis: Int): Float {
+/** The point [progress] of the way along this line or curve. */
+private fun PathSegment.pointAt(progress: Float): Offset {
     val remaining = 1f - progress
-    fun point(index: Int) = points[index * 2 + axis]
+    fun point(index: Int) = Offset(points[index * 2], points[index * 2 + 1])
     return when (type) {
-        PathSegment.Type.Line -> remaining * point(0) + progress * point(1)
+        PathSegment.Type.Line -> point(0) * remaining + point(1) * progress
 
         PathSegment.Type.Cubic ->
-            remaining * remaining * (remaining * point(0) + 3f * progress * point(1)) +
-                progress * progress * (3f * remaining * point(2) + progress * point(3))
+            (point(0) * remaining + point(1) * (3f * progress)) * (remaining * remaining) +
+                (point(2) * (3f * remaining) + point(3) * progress) * (progress * progress)
 
         // A quadratic is a conic of weight 1.
         else -> {
             val controlWeight = 2f * remaining * progress * if (type == PathSegment.Type.Conic) weight else 1f
-            val weighted = remaining * remaining * point(0) + controlWeight * point(1) + progress * progress * point(2)
+            val weighted = point(0) * (remaining * remaining) + point(1) * controlWeight + point(2) * (progress * progress)
             weighted / (remaining * remaining + controlWeight + progress * progress)
         }
     }

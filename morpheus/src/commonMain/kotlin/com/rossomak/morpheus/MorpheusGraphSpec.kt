@@ -174,12 +174,12 @@ public sealed interface ShapePrimitive {
     ) : ShapePrimitive
 
     /**
-     * An image or a vector of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the
-     * image's proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as
+     * A picture of your own, from an image, a vector or a path, as dense as its [mask] at each point and empty outside its frame. It keeps the
+     * picture's proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as
      * in a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
      *
      * To be readable, strokes and gaps need at least 2 cells across, and 3 to be clean, at the default
-     * [maxEdgeFactor][MorpheusGraphLayerSpec.maxEdgeFactor]. On a surface that fills the window, the image's longer
+     * [maxEdgeFactor][MorpheusGraphLayerSpec.maxEdgeFactor]. On a surface that fills the window, the picture's longer
      * side covers [size] times the layer's [density][MorpheusGraphLayerSpec.density] in cells: a stroke 1/24 of it wide
      * is 3 cells across at a [size] of 0.8 and a density of 90.
      */

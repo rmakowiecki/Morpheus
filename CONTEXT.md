@@ -57,8 +57,8 @@ One density field over the surface: a pill, ribbon, bloom, ring, rect, triangle,
 _Avoid_: Primitive (in prose)
 
 **Mask**:
-An image or a vector converted to densities, as a shape: a small grid of values from 0 to 1 that keeps the picture's proportions (`MorpheusGraphMask` in code, placed by `ShapePrimitive.Mask`). Made once and shared. Not the mask colour, the one the renderer draws a layer in before recolouring it, which is unrelated.
-_Avoid_: Bitmap, image, vector or logo (that is what a mask is made from), stencil
+An image, a vector or a path converted to densities, as a shape: a small grid of values from 0 to 1 that keeps the picture's proportions (`MorpheusGraphMask` in code, placed by `ShapePrimitive.Mask`). Made once and shared. Not the mask colour, the one the renderer draws a layer in before recolouring it, which is unrelated.
+_Avoid_: Bitmap, image, vector, path or logo (that is what a mask is made from), stencil
 
 **Union**:
 How a layer combines its shapes: at each point, the strongest of them, by weight. Overlapping shapes merge into one denser region, not a sum.

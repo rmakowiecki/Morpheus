@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.dp
 private val ink = SolidColor(Color.Black)
 
 /**
- * A logo drawn for these samples: an M made of nodes and edges inside a heavy ring. Its strokes have three widths,
- * the thinnest a 24th of its size, no gap is narrower than that, and four of its nodes are small rings around a hole.
+ * A logo drawn for these samples: an M made of dots and lines inside a heavy ring. Its strokes have three widths,
+ * the thinnest a 24th of its size, no gap is narrower than that, and four of its dots are small rings around a hole.
  */
 internal val morpheusLogo: ImageVector = ImageVector.Builder(
     name = "MorpheusLogo",
@@ -24,7 +24,7 @@ internal val morpheusLogo: ImageVector = ImageVector.Builder(
     viewportHeight = 96f,
 ).apply {
     path(stroke = ink, strokeLineWidth = 8f) { circle(48f, 48f, radius = 43f) }
-    // The M's edges stop inside the nodes' rims, so the holes stay clear.
+    // The M's lines stop inside the dots' rims, so the holes stay clear.
     path(stroke = ink, strokeLineWidth = 4f, strokeLineJoin = StrokeJoin.Round) {
         moveTo(28.4f, 55f)
         lineTo(30.6f, 39f)

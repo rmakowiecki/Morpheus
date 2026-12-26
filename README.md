@@ -130,13 +130,13 @@ throws at runtime. Two routes work on every platform:
 
 - Convert the SVG to an XML vector, for example with Android Studio's Vector Asset tool, and load it with
   `vectorResource`, which gives an `ImageVector`.
-- Copy the path data, the `d` attribute, and convert the path:
+- For a logo that is one filled path, copy its path data, the `d` attribute, and convert that:
   `PathParser().parsePathString(pathData).toPath().toMorpheusGraphMask()`. If the SVG says `fill-rule="evenodd"`, set the
-  path's `fillType` to `PathFillType.EvenOdd` first.
+  path's `fillType` to `PathFillType.EvenOdd` first. Strokes, transforms and several paths need the first route.
 
 **Choosing a readable size.** What reads is measured in cells, and a layer's `density` is the number of cells along the
 window's longer side. At the default `maxEdgeFactor` of 2.2, strokes and gaps need at least 2 cells to read, and 3 to be
-clean; narrower strokes break up, and edges bridge narrower gaps.
+clean; narrower strokes thin out and break up, and edges bridge narrower gaps.
 
 For example, take a logo whose thinnest stroke and narrowest gap are 1/24 of its longer side, on a graph that fills the
 window. For 3 cells across them the whole logo needs 3 × 24 = 72 cells, and it covers `size` × `density` of them: a
