@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.util.lerp
 
 /**
- * An image converted to densities, ready for [ShapePrimitive.Mask]: a small grid of values from 0 to 1 and the image's
+ * An image, a vector or a path converted to densities, ready for [ShapePrimitive.Mask]: a small grid of values from 0 to 1 and the picture's
  * proportions. It never changes, so one mask can serve any number of shapes, layers and specs.
  *
  * Two masks with the same contents are equal, so recreating one leaves a graph as it is.

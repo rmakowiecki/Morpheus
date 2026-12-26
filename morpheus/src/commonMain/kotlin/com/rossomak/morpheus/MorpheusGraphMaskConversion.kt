@@ -7,7 +7,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private const val MAX_MASK_VALUES_PER_SIDE = 256
+internal const val MAX_MASK_VALUES_PER_SIDE = 256
 private const val PIXEL_ROWS_PER_READ = 64
 
 /** White at full alpha under the brightness weights 0.2126, 0.7152 and 0.0722, kept in whole numbers so it is exactly 1. */
@@ -20,6 +20,11 @@ private const val FULL_BRIGHTNESS = 10_000f * 255f * 255f
  */
 public fun ImageBitmap.toMorpheusGraphMask(source: MorpheusGraphMaskSource = MorpheusGraphMaskSource.Auto): MorpheusGraphMask {
     require(width > 0 && height > 0) { "An image of $width by $height has no pixels to make a mask of" }
+    return convertToMask(source, proportions = width.toFloat() / height)
+}
+
+/** [proportions] are the picture's own, which a bitmap drawn from a vector only approximates. */
+internal fun ImageBitmap.convertToMask(source: MorpheusGraphMaskSource, proportions: Float): MorpheusGraphMask {
     val longerSide = max(width, height)
     val columns = gridSide(width, longerSide)
     val rows = gridSide(height, longerSide)
@@ -44,7 +49,7 @@ public fun ImageBitmap.toMorpheusGraphMask(source: MorpheusGraphMaskSource = Mor
     // Each value averages every pixel it covers, so a thin stroke dims instead of being skipped.
     val values = if (usesAlpha) alphaSums else brightnessSums
     for (valueIndex in values.indices) values[valueIndex] = min(values[valueIndex] / coveredPixelCounts[valueIndex], 1f)
-    return MorpheusGraphMask(columns, rows, values, proportions = width.toFloat() / height)
+    return MorpheusGraphMask(columns, rows, values, proportions)
 }
 
 /** Reads a strip of rows at a time, so a large image isn't copied into memory whole. */

@@ -174,13 +174,18 @@ public sealed interface ShapePrimitive {
     ) : ShapePrimitive
 
     /**
-     * An image of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the image's
-     * proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as in
-     * a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
+     * An image or a vector of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the
+     * image's proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as
+     * in a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
+     *
+     * To be readable, strokes and gaps need at least 2 cells across, and 3 to be clean, at the default
+     * [maxEdgeFactor][MorpheusGraphLayerSpec.maxEdgeFactor]. On a surface that fills the window, the image's longer
+     * side covers [size] times the layer's [density][MorpheusGraphLayerSpec.density] in cells: a stroke 1/24 of it wide
+     * is 3 cells across at a [size] of 0.8 and a density of 90.
      */
     public data class Mask(
         override val weight: Float = 1f,
-        /** The converted image; see [toMorpheusGraphMask]. */
+        /** The converted image, vector or path; see [toMorpheusGraphMask]. */
         val mask: MorpheusGraphMask,
         /** The image's center, as fractions of width and height. */
         val x: Float = 0.5f,
