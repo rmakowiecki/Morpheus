@@ -175,7 +175,8 @@ public sealed interface ShapePrimitive {
 
     /**
      * An image of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the image's
-     * proportions on any surface, and its transparent margins count toward [size].
+     * proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as in
+     * a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
      */
     public data class Mask(
         override val weight: Float = 1f,
@@ -188,6 +189,18 @@ public sealed interface ShapePrimitive {
         val size: Float = MASK_DEFAULT_SIZE,
         /** Clockwise turn around the center, in degrees; 0 is upright. */
         val rotation: Float = 0f,
+        /**
+         * How soft the rim is, as on [Rect] and [Triangle]: the image's density thins inward from its outline, the rim being
+         * where the image turns empty, and is left alone from a depth of `1 - plateau`, as a share of the depth at the
+         * deepest point. The default of 1 leaves the image's own edges as drawn, unlike the other solids'. One taper
+         * covers the whole image, so a low value thins narrow strokes before wide ones.
+         */
+        val plateau: Float = 1f,
+        /**
+         * Swaps dense and empty inside the image's frame; outside it stays empty. Transparent margins become dense
+         * too: for a transparent logo whose automatic guess was wrong, choose the [MorpheusGraphMaskSource] instead.
+         */
+        val invert: Boolean = false,
     ) : ShapePrimitive
 }
 

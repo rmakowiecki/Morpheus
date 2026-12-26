@@ -15,6 +15,8 @@ reused, and compares specs to decide whether a still frame can be.
 - The caller decodes the image and converts it once, outside the frame loop. A density is then a blend of four values,
   and allocates nothing.
 - Images are scaled down, averaging pixels, to at most 256 values along the longer side. It is an internal limit.
+- A mask's softened rim comes from a second grid, the depth of each value inside the silhouette, computed by an exact
+  linear-time distance transform on first need, once per mask and once for its inverse.
 - Masks compare by contents, so recreating one leaves a graph as it is.
 - Grey is a lower density, so greyscale needs nothing from the engine: fewer nodes, not fainter ones.
 

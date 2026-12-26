@@ -186,6 +186,7 @@ private fun ShapePrimitive.toSource(): String {
                 "y" to (y to defaults.y),
                 "size" to (size to defaults.size),
                 "rotation" to (rotation to defaults.rotation),
+                "plateau" to (plateau to defaults.plateau),
             )
         }
     }
@@ -193,7 +194,10 @@ private fun ShapePrimitive.toSource(): String {
         .map { (name, values) -> "$name = ${values.first.toSource()}" }
         .toMutableList()
     // A mask has no default and no literal form, so it is always written, after the weight as the constructor has it.
-    if (this is ShapePrimitive.Mask) written.add(written.indexOfLast { it.startsWith("weight = ") } + 1, MASK_PLACEHOLDER)
+    if (this is ShapePrimitive.Mask) {
+        written.add(written.indexOfLast { it.startsWith("weight = ") } + 1, MASK_PLACEHOLDER)
+        if (invert) written.add("invert = true")
+    }
     return written.joinToString(separator = ", ", prefix = "ShapePrimitive.${this::class.simpleName}(", postfix = ")")
 }
 

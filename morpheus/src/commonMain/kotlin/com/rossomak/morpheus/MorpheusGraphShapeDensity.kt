@@ -180,10 +180,14 @@ internal fun maskDensity(shape: Mask, width: Float, height: Float, x: Float, y: 
     val across = localX(deltaX, deltaY, cosine, sine) / frameWidth + 0.5f
     val down = localY(deltaX, deltaY, cosine, sine) / frameHeight + 0.5f
     if (across < 0f || across > 1f || down < 0f || down > 1f) return 0f
-    return shape.mask.densityAt(across, down)
+    val value = shape.mask.densityAt(across, down)
+    val density = maskedDensity(value, shape.invert)
+    // No taper, so no distances are needed.
+    if (shape.plateau >= 1f) return density
+    return density * solidDensity(shape.mask.depthAt(across, down, shape.invert), 1f, shape.plateau)
 }
 
-/** [depth] is how far in from the rim the point is, in pixels. */
+/** [depth] is how far in from the rim the point is, in the units of [inradius]. */
 private fun solidDensity(depth: Float, inradius: Float, plateau: Float): Float =
     smoothStep(0f, 1f - plateau.coerceIn(0f, 1f), depth / inradius)
 

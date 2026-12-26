@@ -26,22 +26,20 @@ public class MorpheusGraphMask internal constructor(
         require(columns > 0 && rows > 0 && values.size == columns * rows) { "A $columns by $rows mask needs ${columns * rows} values, not ${values.size}" }
     }
 
+    // Derived from the values, each on first need, so they take no part in equality and shapes sharing a mask share them.
+    private val depth by lazy { MaskDepth(columns, rows, values, inverted = false) }
+    private val invertedDepth by lazy { MaskDepth(columns, rows, values, inverted = true) }
+
+    /** How far inside the rim of the silhouette the point is, as a share of the depth at its deepest; [inverted] takes the inverse's. */
+    internal fun depthAt(across: Float, down: Float, inverted: Boolean): Float = (if (inverted) invertedDepth else depth).shareAt(across, down)
+
     /**
      * The density at [across] and [down], shares of the image's width and height from its top left corner: the four
      * nearest values blended, the outermost ones holding out to the border.
      */
     internal fun densityAt(across: Float, down: Float): Float {
         // Each value sits at the centre of the part of the image it covers.
-        val column = (across * columns - 0.5f).coerceIn(0f, columns - 1f)
-        val row = (down * rows - 0.5f).coerceIn(0f, rows - 1f)
-        val left = column.toInt()
-        val top = row.toInt()
-        val right = minOf(left + 1, columns - 1)
-        val bottom = minOf(top + 1, rows - 1)
-        val toRight = column - left
-        val upper = lerp(values[top * columns + left], values[top * columns + right], toRight)
-        val lower = lerp(values[bottom * columns + left], values[bottom * columns + right], toRight)
-        return lerp(upper, lower, row - top)
+        return bilinearSample(values, columns, column = across * columns - 0.5f, row = down * rows - 0.5f)
     }
 
     override fun equals(other: Any?): Boolean = this === other ||
@@ -55,4 +53,19 @@ public class MorpheusGraphMask internal constructor(
     override fun hashCode(): Int = contentHash
 
     override fun toString(): String = "MorpheusGraphMask($columns by $rows)"
+}
+
+/** The four values of [grid], [stride] to a row, around [column] and [row] blended, the outermost ones holding beyond them. */
+internal fun bilinearSample(grid: FloatArray, stride: Int, column: Float, row: Float): Float {
+    val lastRow = grid.size / stride - 1
+    val heldColumn = column.coerceIn(0f, stride - 1f)
+    val heldRow = row.coerceIn(0f, lastRow.toFloat())
+    val left = heldColumn.toInt()
+    val top = heldRow.toInt()
+    val right = minOf(left + 1, stride - 1)
+    val bottom = minOf(top + 1, lastRow)
+    val toRight = heldColumn - left
+    val upper = lerp(grid[top * stride + left], grid[top * stride + right], toRight)
+    val lower = lerp(grid[bottom * stride + left], grid[bottom * stride + right], toRight)
+    return lerp(upper, lower, heldRow - top)
 }

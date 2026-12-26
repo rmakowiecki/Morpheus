@@ -4,6 +4,9 @@ import com.rossomak.morpheus.ShapePrimitive.Mask
 import com.rossomak.morpheus.ShapePrimitive.Pill
 import com.rossomak.morpheus.ShapePrimitive.Rect
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeBetween
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 
@@ -16,6 +19,10 @@ class MaskEnvelopeTest {
     private val envelope = MorpheusGraphEnvelope(seed = 1)
 
     private val white = MorpheusGraphMask(columns = 1, rows = 1, values = floatArrayOf(1f))
+
+    private val whiteSquare = MorpheusGraphMask(columns = 64, rows = 64, values = FloatArray(64 * 64) { 1f })
+
+    private val leftHalfFine = MorpheusGraphMask(columns = 32, rows = 32, values = FloatArray(32 * 32) { if (it % 32 < 16) 1f else 0f })
 
     /** White left half, empty right half. */
     private val leftHalf = MorpheusGraphMask(columns = 2, rows = 1, values = floatArrayOf(1f, 0f))
@@ -152,6 +159,107 @@ class MaskEnvelopeTest {
         }
     }
 
+    @Test
+    fun `invert swaps dense and empty inside the frame and leaves outside empty`() {
+        val layer = layerOf(Mask(mask = leftHalf, invert = true))
+
+        densityAt(layer, CENTER_X - 200f, CENTER_Y) shouldBe FLOOR
+        densityAt(layer, CENTER_X + 200f, CENTER_Y) shouldBe 1f
+        densityAt(layer, CENTER_X + 251f, CENTER_Y) shouldBe FLOOR
+    }
+
+    @Test
+    fun `invert turns a grey into its complement`() {
+        val layer = layerOf(Mask(mask = MorpheusGraphMask(columns = 1, rows = 1, values = floatArrayOf(0.4f)), invert = true))
+
+        densityAt(layer, CENTER_X, CENTER_Y) shouldBe (0.6f plusOrMinus TOLERANCE)
+    }
+
+    @Test
+    fun `lower plateaus thin the rim and leave the deepest point full`() {
+        val soft = layerOf(Mask(mask = whiteSquare, plateau = 0.2f))
+        val softer = layerOf(Mask(mask = whiteSquare, plateau = 0f))
+
+        densityAt(soft, CENTER_X, CENTER_Y) shouldBe (1f plusOrMinus TOLERANCE)
+        densityAt(soft, CENTER_X - 240f, CENTER_Y) shouldBeLessThan 0.1f
+        densityAt(softer, CENTER_X - 125f, CENTER_Y) shouldBeLessThan densityAt(soft, CENTER_X - 125f, CENTER_Y)
+    }
+
+    @Test
+    fun `a softened white square matches a rect without corners at the same plateau`() {
+        for (plateau in listOf(0f, 0.5f, 0.8f)) {
+            val mask = layerOf(Mask(mask = whiteSquare, x = 0.4f, size = 0.4f, rotation = 20f, plateau = plateau))
+            val rect = layerOf(Rect(x = 0.4f, width = 0.4f, height = 0.4f, rotation = 20f, cornerRadius = 0f, plateau = plateau))
+            for (column in 0..58) {
+                for (row in 0..29) {
+                    val x = column * 17f
+                    val y = row * 17f
+                    densityAt(mask, x, y) shouldBe (densityAt(rect, x, y) plusOrMinus SOFT_TOLERANCE)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `soft grey edges stay inside the silhouette`() {
+        // A white core with a faint rim, one value wide, on all sides.
+        val values = FloatArray(16 * 16) { index -> if (index % 16 in 1..14 && index / 16 in 1..14) 1f else 0.2f }
+        val layer = layerOf(Mask(mask = MorpheusGraphMask(columns = 16, rows = 16, values = values), plateau = 0.95f))
+
+        // The centre of the faint value at the left border, on a middle row.
+        densityAt(layer, CENTER_X - 250f + 15.625f, CENTER_Y + 15.625f) shouldBe (0.2f plusOrMinus TOLERANCE)
+    }
+
+    @Test
+    fun `a hole's rim tapers too`() {
+        val values = FloatArray(32 * 32) { index -> if (index % 32 in 12..19 && index / 32 in 12..19) 0f else 1f }
+        val holed = MorpheusGraphMask(columns = 32, rows = 32, values = values)
+        val layer = layerOf(Mask(mask = holed, plateau = 0f))
+
+        // The hole spans 62.5px either side of the centre.
+        densityAt(layer, CENTER_X - 70f, CENTER_Y) shouldBeLessThan 0.2f
+    }
+
+    @Test
+    fun `a thin part fades before a thick one`() {
+        // A bar 12 values tall on the left, 2 tall on the right.
+        val values = FloatArray(32 * 16) { index ->
+            val rows = if (index % 32 < 16) 2..13 else 7..8
+            if (index / 32 in rows) 1f else 0f
+        }
+        val layer = layerOf(Mask(mask = MorpheusGraphMask(columns = 32, rows = 16, values = values), size = 0.64f, plateau = 0.2f))
+
+        // Values are 20px: the thick part's middle row is at the centre, and so is the thin one.
+        densityAt(layer, CENTER_X - 160f, CENTER_Y) shouldBe (1f plusOrMinus TOLERANCE)
+        densityAt(layer, CENTER_X + 160f, CENTER_Y) shouldBeLessThan 0.3f
+    }
+
+    @Test
+    fun `with invert the taper follows the inverted silhouette`() {
+        val layer = layerOf(Mask(mask = leftHalfFine, invert = true, plateau = 0f))
+
+        // Inverted, the right half is dense, and the middle of the frame is now a rim.
+        densityAt(layer, CENTER_X + 5f, CENTER_Y) shouldBeLessThan 0.1f
+        densityAt(layer, CENTER_X + 125f, CENTER_Y) shouldBeGreaterThan 0.9f
+        densityAt(layer, CENTER_X - 125f, CENTER_Y) shouldBe FLOOR
+    }
+
+    @Test
+    fun `masks with nothing to taper or one value stay finite`() {
+        val masks = listOf(
+            MorpheusGraphMask(columns = 4, rows = 4, values = FloatArray(16)),
+            MorpheusGraphMask(columns = 4, rows = 4, values = FloatArray(16) { 1f }),
+            white,
+            MorpheusGraphMask(columns = 1, rows = 1, values = floatArrayOf(0f)),
+        )
+        for (mask in masks) {
+            for (invert in listOf(false, true)) {
+                val layer = layerOf(Mask(mask = mask, invert = invert, plateau = 0f))
+                for (x in listOf(CENTER_X - 249f, CENTER_X, CENTER_X + 249f)) densityAt(layer, x, CENTER_Y).shouldBeBetween(FLOOR, 1f, TOLERANCE)
+            }
+        }
+    }
+
     private fun layerOf(shape: ShapePrimitive) = MorpheusGraphLayerSpec(shapes = listOf(shape), envelopeFloor = FLOOR)
 
     private fun densityAt(layer: MorpheusGraphLayerSpec, x: Float, y: Float) = envelope.densityAt(layer, WIDTH, HEIGHT, x, y)
@@ -163,5 +271,8 @@ class MaskEnvelopeTest {
         const val CENTER_Y = HEIGHT / 2f
         const val FLOOR = 0.03f
         const val TOLERANCE = 0.001f
+
+        /** Room for a distance grid of 64 values a side, whose deepest value sits half a step short of the true middle. */
+        const val SOFT_TOLERANCE = 0.06f
     }
 }

@@ -27,6 +27,14 @@ class MaskSpecSourceTest {
             "ShapePrimitive.Mask(weight = 0.5f, mask = mask /* your image, converted with toMorpheusGraphMask() */, x = 0.25f, size = 0.8f, rotation = 15.0f)"
     }
 
+    @Test
+    fun `a mask lists its plateau and invert when they differ from the defaults`() {
+        val shape = ShapePrimitive.Mask(mask = mask, plateau = 0.6f, invert = true)
+
+        sourceOf(shape) shouldContain
+            "ShapePrimitive.Mask(mask = mask /* your image, converted with toMorpheusGraphMask() */, plateau = 0.6f, invert = true)"
+    }
+
     private fun sourceOf(shape: ShapePrimitive) =
         MorpheusGraphSpec(seed = 1, layers = listOf(MorpheusGraphLayerSpec(shapes = listOf(shape)))).toKotlinSource()
 }

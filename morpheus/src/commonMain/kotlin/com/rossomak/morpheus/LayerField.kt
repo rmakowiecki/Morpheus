@@ -228,7 +228,7 @@ private const val COMET_CLEARANCE_LEVELS = 8
 
 /** The density overlay reuses the clearance tints, so the two agree on which end of a morph is which. */
 private const val DENSITY_TINT_MAX_ALPHA = COMET_CLEARANCE_MAX_ALPHA
-private const val DENSITY_TINT_LEVELS = 8
+private const val DENSITY_TINT_LEVELS = 32
 
 /** Under this density a point draws nothing, so the faint tail of a falloff doesn't tint the whole surface. */
 private const val DENSITY_TINT_MIN = 0.01f
