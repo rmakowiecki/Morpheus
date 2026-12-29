@@ -174,30 +174,35 @@ public sealed interface ShapePrimitive {
     ) : ShapePrimitive
 
     /**
-     * An image of your own, as dense as its [mask] at each point and empty outside its frame. It keeps the image's
-     * proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as in
-     * a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
+     * A picture of your own, from an image, a vector or a path, as dense as its [mask] at each point and empty outside its frame. It keeps the
+     * picture's proportions on any surface, and its transparent margins count toward [size]. Densities under about 0.3, as
+     * in a dark grey, draw as scattered clumps or nothing, since a node with too few neighbours is pruned.
+     *
+     * To be readable, strokes and gaps need at least 2 cells across, and 3 to be clean, at the default
+     * [maxEdgeFactor][MorpheusGraphLayerSpec.maxEdgeFactor]. On a surface that fills the window, the picture's longer
+     * side covers [size] times the layer's [density][MorpheusGraphLayerSpec.density] in cells: a stroke 1/24 of it wide
+     * is 3 cells across at a [size] of 0.8 and a cell density of 90.
      */
     public data class Mask(
         override val weight: Float = 1f,
-        /** The converted image; see [toMorpheusGraphMask]. */
+        /** The converted image, vector or path; see [toMorpheusGraphMask]. */
         val mask: MorpheusGraphMask,
-        /** The image's center, as fractions of width and height. */
+        /** The picture's center, as fractions of width and height. */
         val x: Float = 0.5f,
         val y: Float = 0.5f,
-        /** The image's longer side, as a fraction of the surface's longer side; at least 0.01. */
+        /** The picture's longer side, as a fraction of the surface's longer side; at least 0.01. */
         val size: Float = MASK_DEFAULT_SIZE,
         /** Clockwise turn around the center, in degrees; 0 is upright. */
         val rotation: Float = 0f,
         /**
-         * How soft the rim is, as on [Rect] and [Triangle]: the image's density thins inward from its outline, the rim being
-         * where the image turns empty, and is left alone from a depth of `1 - plateau`, as a share of the depth at the
-         * deepest point. The default of 1 leaves the image's own edges as drawn, unlike the other solids'. One taper
-         * covers the whole image, so a low value thins narrow strokes before wide ones.
+         * How soft the rim is, as on [Rect] and [Triangle]: the picture's density thins inward from its outline, the rim being
+         * where the picture turns empty, and is left alone from a depth of `1 - plateau`, as a share of the depth at the
+         * deepest point. The default of 1 leaves the picture's own edges as drawn, unlike the other solids'. One taper
+         * covers the whole picture, so a low value thins narrow strokes before wide ones.
          */
         val plateau: Float = 1f,
         /**
-         * Swaps dense and empty inside the image's frame; outside it stays empty. Transparent margins become dense
+         * Swaps dense and empty inside the picture's frame; outside it stays empty. Transparent margins become dense
          * too: for a transparent logo whose automatic guess was wrong, choose the [MorpheusGraphMaskSource] instead.
          */
         val invert: Boolean = false,

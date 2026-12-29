@@ -27,8 +27,8 @@ private val CometDefaults = MorpheusGraphComets()
  * The pasted source names `Color`, `Offset`, `GradientStop`, `EdgeRule`, `ShapePrimitive` and `MorpheusGraphComets` unqualified,
  * so the file it lands in needs their imports. A [MorpheusGraphFill.Custom] is code of the caller's own and
  * exports as `null`, which on a layer means it inherits the spec's or the surface's fill instead. A
- * [ShapePrimitive.Mask]'s image is the caller's own too, so it exports as `mask = mask`: declare `mask` yourself, from your
- * converted image.
+ * [ShapePrimitive.Mask]'s picture is the caller's own too, so it exports as `mask = mask`: declare `mask` yourself, from your
+ * converted image, vector or path.
  */
 public fun MorpheusGraphSpec.toKotlinSource(): String {
     val defaults = MorpheusGraphLayerSpec().sourceArguments()
@@ -209,7 +209,7 @@ internal fun Float.toSource(): String = toFixed(SOURCE_DECIMALS).trimEnd('0').le
 /** The color's ARGB as eight uppercase hex digits, alpha first: `FF2A2E8F`. */
 internal fun Color.toArgbHex(): String = toArgb().toUInt().toString(HEX_RADIX).uppercase().padStart(ARGB_HEX_DIGITS, '0')
 
-private const val MASK_PLACEHOLDER = "mask = mask /* your image, converted with toMorpheusGraphMask() */"
+private const val MASK_PLACEHOLDER = "mask = mask /* your image, vector or path, converted with toMorpheusGraphMask() */"
 private const val SOURCE_DECIMALS = 3
 private const val HEX_RADIX = 16
 private const val ARGB_HEX_DIGITS = 8

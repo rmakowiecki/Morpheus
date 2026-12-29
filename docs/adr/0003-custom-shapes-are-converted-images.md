@@ -15,6 +15,9 @@ reused, and compares specs to decide whether a still frame can be.
 - The caller decodes the image and converts it once, outside the frame loop. A density is then a blend of four values,
   and allocates nothing.
 - Images are scaled down, averaging pixels, to at most 256 values along the longer side. It is an internal limit.
+- An `ImageVector` or a `Path` is drawn once to a bitmap of that size and converted like any image, so there is one way
+  from pixels to density. The library walks the vector's tree itself, because Compose's own vector painter is composable
+  and a mask should be possible outside a composition. A mask in a top-level value has to be lazy, since the browser loads Skia late.
 - A mask's softened rim comes from a second grid, the depth of each value inside the silhouette, computed by an exact
   linear-time distance transform on first need, once per mask and once for its inverse.
 - Masks compare by contents, so recreating one leaves a graph as it is.
@@ -26,7 +29,7 @@ reused, and compares specs to decide whether a still frame can be.
   every cell on every frame, where slow or allocating code hurts most, and it couldn't be exported or compared.
 - **Reading image files in the library.** Rejected: the library depends only on Compose runtime, UI and animation, and
   the app already has its own decoding and loading.
-- **An SVG parser.** Rejected: a project of its own. Vectors can be drawn to a bitmap and take the same path as images.
+- **An SVG parser.** Rejected: a project of its own. An SVG converted to an XML vector, or its path data, takes the vector route.
 
 ## Consequences
 

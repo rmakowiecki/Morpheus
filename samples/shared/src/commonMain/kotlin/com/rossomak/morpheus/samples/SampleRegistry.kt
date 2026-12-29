@@ -21,6 +21,7 @@ import com.rossomak.morpheus.samples.parameters.nodesSample
 import com.rossomak.morpheus.samples.shapes.imageMaskSample
 import com.rossomak.morpheus.samples.shapes.shapeUnionSample
 import com.rossomak.morpheus.samples.shapes.shapesSample
+import com.rossomak.morpheus.samples.shapes.vectorMaskSample
 import com.rossomak.morpheus.samples.showcase.cometPlaygroundSample
 import com.rossomak.morpheus.samples.showcase.facingArcsSample
 import com.rossomak.morpheus.samples.showcase.heroSample
@@ -39,6 +40,7 @@ object SampleRegistry {
         shapesSample,
         shapeUnionSample,
         imageMaskSample,
+        vectorMaskSample,
         layoutSample,
         motionSample,
         edgesSample,
