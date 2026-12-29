@@ -17,7 +17,7 @@ reused, and compares specs to decide whether a still frame can be.
 - Images are scaled down, averaging pixels, to at most 256 values along the longer side. It is an internal limit.
 - An `ImageVector` or a `Path` is drawn once to a bitmap of that size and converted like any image, so there is one way
   from pixels to density. The library walks the vector's tree itself, because Compose's own vector painter is composable
-  and a mask should be possible outside a composition. In the browser that has to be a lazy value, since Skia loads late.
+  and a mask should be possible outside a composition. A mask in a top-level value has to be lazy, since the browser loads Skia late.
 - A mask's softened rim comes from a second grid, the depth of each value inside the silhouette, computed by an exact
   linear-time distance transform on first need, once per mask and once for its inverse.
 - Masks compare by contents, so recreating one leaves a graph as it is.

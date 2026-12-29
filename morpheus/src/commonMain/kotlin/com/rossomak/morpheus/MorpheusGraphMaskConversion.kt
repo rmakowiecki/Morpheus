@@ -9,6 +9,7 @@ import kotlin.math.roundToInt
 
 internal const val MAX_MASK_VALUES_PER_SIDE = 256
 private const val PIXEL_ROWS_PER_READ = 64
+private const val FULL_ALPHA = 0xFF
 
 /** White at full alpha under the brightness weights 0.2126, 0.7152 and 0.0722, kept in whole numbers so it is exactly 1. */
 private const val FULL_BRIGHTNESS = 10_000f * 255f * 255f
@@ -23,8 +24,11 @@ public fun ImageBitmap.toMorpheusGraphMask(source: MorpheusGraphMaskSource = Mor
     return convertToMask(source, proportions = width.toFloat() / height)
 }
 
-/** [proportions] are the picture's own, which a bitmap drawn from a vector only approximates. */
-internal fun ImageBitmap.convertToMask(source: MorpheusGraphMaskSource, proportions: Float): MorpheusGraphMask {
+/**
+ * [proportions] are the picture's own, which a bitmap drawn from a vector only approximates. A pixel with less alpha than
+ * [opaqueAlpha], out of 255, makes the picture transparent to [MorpheusGraphMaskSource.Auto].
+ */
+internal fun ImageBitmap.convertToMask(source: MorpheusGraphMaskSource, proportions: Float, opaqueAlpha: Int = FULL_ALPHA): MorpheusGraphMask {
     val longerSide = max(width, height)
     val columns = gridSide(width, longerSide)
     val rows = gridSide(height, longerSide)
@@ -39,7 +43,7 @@ internal fun ImageBitmap.convertToMask(source: MorpheusGraphMaskSource, proporti
         alphaSums[valueIndex] += alphaDensityOf(argb)
         brightnessSums[valueIndex] += brightnessDensityOf(argb)
         coveredPixelCounts[valueIndex]++
-        if (argb ushr 24 < 0xFF) hasTransparency = true
+        if (argb ushr 24 < opaqueAlpha) hasTransparency = true
     }
     val usesAlpha = when (source) {
         MorpheusGraphMaskSource.Auto -> hasTransparency

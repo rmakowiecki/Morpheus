@@ -4,7 +4,6 @@ package com.rossomak.morpheus
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -32,6 +31,9 @@ import kotlin.math.roundToInt
 /** Enough that a curve's measured extent is well within one mask value of its true one. */
 private const val STEPS_PER_CURVE = 64
 
+/** Half, because two opaque fills that meet inside a pixel leave it about three quarters opaque or more. */
+private const val OPAQUE_VECTOR_ALPHA = 0x80
+
 /**
  * Converts this path into a mask for [ShapePrimitive.Mask]: dense inside, empty outside, filled by its own
  * [fill rule][Path.fillType], so holes stay holes. The mask's frame is the path's bounding box, whatever its units.
@@ -40,18 +42,24 @@ private const val STEPS_PER_CURVE = 64
  */
 public fun Path.toMorpheusGraphMask(): MorpheusGraphMask {
     val frame = drawnBounds()
-    require(frame != null && frame.width > 0f && frame.height > 0f) { "An empty path, or one without a width or a height, can't make a mask" }
-    return maskOfDrawing(frame, MorpheusGraphMaskSource.Alpha) { drawPath(this@toMorpheusGraphMask, Color.Black) }
+    require(frame != null && frame.canBeMask()) { "An empty path, or one without a width or a height, or with an endless one, can't make a mask" }
+    val mask = maskOfDrawing(frame, MorpheusGraphMaskSource.Alpha) { drawPath(this@toMorpheusGraphMask, Color.Black) }
+    require(!mask.isEmpty()) { "A path that encloses no area can't make a mask: it is filled, not stroked" }
+    return mask
 }
 
 /**
  * Converts this vector into a mask for [ShapePrimitive.Mask]. It is drawn once, in its own colours and tint, then
  * converted as an image is, with [source] choosing what becomes the density. The mask's frame is the viewport, so
- * margins count. It is never mirrored for right-to-left layouts. Call it once and keep the result, as for a [Path].
+ * margins count; a default size of other proportions, to which Compose would stretch the vector, is ignored. It is
+ * never mirrored for right-to-left layouts.
+ *
+ * Call it once and keep the result, for example with `remember` or in a top-level `by lazy` value: in the browser it can
+ * only draw once Compose has loaded Skia, which a plain top-level value may come before.
  */
 public fun ImageVector.toMorpheusGraphMask(source: MorpheusGraphMaskSource = MorpheusGraphMaskSource.Auto): MorpheusGraphMask {
-    require(viewportWidth > 0f && viewportHeight > 0f) { "A vector with a viewport of $viewportWidth by $viewportHeight can't make a mask" }
     val viewport = Rect(0f, 0f, viewportWidth, viewportHeight)
+    require(viewport.canBeMask()) { "A vector with a viewport of $viewportWidth by $viewportHeight can't make a mask" }
     val tint = if (tintColor.isSpecified) ColorFilter.tint(tintColor, tintBlendMode) else null
     return maskOfDrawing(viewport, source) {
         if (tint == null) {
@@ -64,6 +72,8 @@ public fun ImageVector.toMorpheusGraphMask(source: MorpheusGraphMaskSource = Mor
         }
     }
 }
+
+private fun Rect.canBeMask() = width > 0f && height > 0f && width.isFinite() && height.isFinite()
 
 private fun DrawScope.drawGroup(group: VectorGroup) {
     withTransform(
@@ -116,17 +126,14 @@ private fun maskOfDrawing(frame: Rect, source: MorpheusGraphMaskSource, content:
     val columns = (frame.width * valuesPerUnit).roundToInt().coerceAtLeast(1)
     val rows = (frame.height * valuesPerUnit).roundToInt().coerceAtLeast(1)
     val bitmap = ImageBitmap(columns, rows)
-    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(columns.toFloat(), rows.toFloat())) {
-        withTransform(
-            {
-                // Each side on its own, so the frame reaches the border of the rounded bitmap.
-                scale(columns / frame.width, rows / frame.height, pivot = Offset.Zero)
-                translate(-frame.left, -frame.top)
-            },
-            content,
-        )
+    val canvas = Canvas(bitmap).apply {
+        // Each side on its own, so the frame reaches the border of the rounded bitmap.
+        scale(columns / frame.width, rows / frame.height)
+        translate(-frame.left, -frame.top)
     }
-    return bitmap.convertToMask(source, proportions = frame.width / frame.height)
+    // The scope is as large as the frame, not the bitmap, because a gradient without coordinates spans the scope.
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, frame.size, content)
+    return bitmap.convertToMask(source, proportions = frame.width / frame.height, opaqueAlpha = OPAQUE_VECTOR_ALPHA)
 }
 
 /** What the outline itself covers, or null without one: [Path.getBounds] also counts a curve's control points, which would pad the frame. */
@@ -154,7 +161,6 @@ private fun Path.drawnBounds(): Rect? {
     return if (left <= right && top <= bottom) Rect(left, top, right, bottom) else null
 }
 
-/** The point [progress] of the way along this line or curve. */
 private fun PathSegment.pointAt(progress: Float): Offset {
     val remaining = 1f - progress
     fun point(index: Int) = Offset(points[index * 2], points[index * 2 + 1])
@@ -165,9 +171,9 @@ private fun PathSegment.pointAt(progress: Float): Offset {
             (point(0) * remaining + point(1) * (3f * progress)) * (remaining * remaining) +
                 (point(2) * (3f * remaining) + point(3) * progress) * (progress * progress)
 
-        // A quadratic is a conic of weight 1.
+        // A quadratic is a conic of weight 1. Skia's iterator types conics as quadratics, so only the weight, 0 on a real one, tells them apart.
         else -> {
-            val controlWeight = 2f * remaining * progress * if (type == PathSegment.Type.Conic) weight else 1f
+            val controlWeight = 2f * remaining * progress * if (weight > 0f) weight else 1f
             val weighted = point(0) * (remaining * remaining) + point(1) * controlWeight + point(2) * (progress * progress)
             weighted / (remaining * remaining + controlWeight + progress * progress)
         }

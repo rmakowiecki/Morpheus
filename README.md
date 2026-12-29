@@ -121,7 +121,8 @@ A `Path` converts the same way. An image's and a vector's margins count toward `
 is its bounding box.
 
 **What becomes dense.** Where the picture has any transparency, its alpha is the density; otherwise its brightness is,
-with white dense. Pass a `MorpheusGraphMaskSource` to choose yourself. Grey, or half-transparent, means fewer nodes, not
+with white dense. A vector counts as transparent only where it is less than half opaque. Pass a
+`MorpheusGraphMaskSource` to choose yourself. Grey, or half-transparent, means fewer nodes, not
 fainter ones.
 
 **SVG.** Compose's resource loader
@@ -140,7 +141,7 @@ clean; narrower strokes thin out and break up, and edges bridge narrower gaps.
 
 For example, take a logo whose thinnest stroke and narrowest gap are 1/24 of its longer side, on a graph that fills the
 window. For 3 cells across them the whole logo needs 3 × 24 = 72 cells, and it covers `size` × `density` of them: a
-`size` of 0.8 with a `density` of 90 gives exactly 72. A smaller logo needs a higher density.
+`size` of 0.8 with a `density` of 90 gives exactly 72. A smaller logo needs a higher cell density.
 
 ## Modules
 

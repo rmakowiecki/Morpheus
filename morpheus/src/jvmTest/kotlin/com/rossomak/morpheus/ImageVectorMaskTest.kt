@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathFillType
@@ -20,9 +21,11 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import kotlin.math.abs
 import kotlin.test.Test
 
@@ -97,6 +100,22 @@ class ImageVectorMaskTest {
     }
 
     @Test
+    fun `a gradient without coordinates spans the viewport`() {
+        val fade = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black))
+        val mask = vectorOf(24f, 24f) { path(fill = fade) { square(0f, 0f, 24f) } }.toMorpheusGraphMask()
+
+        mask.densityAt(0.25f, 0.5f) shouldBe (0.25f plusOrMinus 0.01f)
+        mask.densityAt(0.75f, 0.5f) shouldBe (0.75f plusOrMinus 0.01f)
+    }
+
+    @Test
+    fun `an endless viewport is rejected`() {
+        val endless = vectorOf(Float.POSITIVE_INFINITY, 24f) { path(fill = black) { square(0f, 0f, 24f) } }
+
+        shouldThrow<IllegalArgumentException> { endless.toMorpheusGraphMask() }.message shouldContain "can't make a mask"
+    }
+
+    @Test
     fun `an opaque vector gives the brightness of its colours`() {
         val mask = vectorOf(100f, 100f) {
             path(fill = black) { square(0f, 0f, 100f) }
@@ -105,6 +124,28 @@ class ImageVectorMaskTest {
 
         mask.densityAt(0.25f, 0.25f) shouldBe 1f
         mask.densityAt(0.75f, 0.75f) shouldBe 0f
+    }
+
+    @Test
+    fun `an opaque background stays opaque when its edge rounds inside the bitmap`() {
+        val mask = vectorOf(41f, 41f) {
+            path(fill = black) { square(0f, 0f, 41f) }
+            path(fill = SolidColor(Color.White)) { square(10f, 10f, 20f) }
+        }.toMorpheusGraphMask()
+
+        mask.densityAt(0.5f, 0.5f) shouldBe 1f
+        mask.densityAt(0.1f, 0.5f) shouldBe 0f
+    }
+
+    @Test
+    fun `a seam between two opaque fills doesn't make the vector transparent`() {
+        val mask = vectorOf(24f, 24f) {
+            path(fill = black) { rectangle(0f, 7f) }
+            path(fill = SolidColor(Color.White)) { rectangle(7f, 24f) }
+        }.toMorpheusGraphMask()
+
+        mask.densityAt(0.1f, 0.5f) shouldBe 0f
+        mask.densityAt(0.7f, 0.5f) shouldBe 1f
     }
 
     @Test
@@ -150,6 +191,15 @@ class ImageVectorMaskTest {
     private fun wave(top: Float) = PathData {
         moveTo(65f, top)
         curveTo(80f, top - 20f, 95f, top + 20f, 110f, top)
+    }
+
+    /** As tall as a viewport of 24. */
+    private fun PathBuilder.rectangle(left: Float, right: Float) {
+        moveTo(left, 0f)
+        horizontalLineTo(right)
+        verticalLineTo(24f)
+        horizontalLineTo(left)
+        close()
     }
 
     private fun PathBuilder.square(left: Float, top: Float, side: Float) {

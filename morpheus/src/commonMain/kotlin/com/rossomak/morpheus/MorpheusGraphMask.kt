@@ -17,7 +17,7 @@ public class MorpheusGraphMask internal constructor(
     internal val rows: Int,
     /** Row by row from the top; kept, not copied. */
     private val values: FloatArray,
-    /** The image's width over its height, which the rounded grid only approximates. */
+    /** The picture's width over its height, which the rounded grid only approximates. */
     internal val proportions: Float = columns.toFloat() / rows,
 ) {
     private val contentHash = 31 * (31 * (31 * columns + rows) + proportions.hashCode()) + values.contentHashCode()
@@ -33,12 +33,14 @@ public class MorpheusGraphMask internal constructor(
     /** How far inside the rim of the silhouette the point is, as a share of the depth at its deepest; [inverted] takes the inverse's. */
     internal fun depthAt(across: Float, down: Float, inverted: Boolean): Float = (if (inverted) invertedDepth else depth).shareAt(across, down)
 
+    internal fun isEmpty(): Boolean = values.all { it == 0f }
+
     /**
-     * The density at [across] and [down], shares of the image's width and height from its top left corner: the four
+     * The density at [across] and [down], shares of the picture's width and height from its top left corner: the four
      * nearest values blended, the outermost ones holding out to the border.
      */
     internal fun densityAt(across: Float, down: Float): Float {
-        // Each value sits at the centre of the part of the image it covers.
+        // Each value sits at the centre of the part of the picture it covers.
         return bilinearSample(values, columns, column = across * columns - 0.5f, row = down * rows - 0.5f)
     }
 

@@ -1,6 +1,7 @@
 package com.rossomak.morpheus
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import io.kotest.assertions.throwables.shouldThrow
@@ -67,14 +68,42 @@ class PathMaskTest {
     }
 
     @Test
+    fun `the frame fits a turned ellipse`() {
+        val circle = Path().apply {
+            addOval(Rect(-50f, -50f, 50f, 50f))
+            transform(Matrix().apply { rotateZ(45f) })
+        }
+        val ellipse = Path().apply {
+            addOval(Rect(-50f, -10f, 50f, 10f))
+            transform(Matrix().apply { rotateZ(30f) })
+        }
+
+        circle.toMorpheusGraphMask().densityAt(0.01f, 0.5f) shouldBe 1f
+        // Half extents of a turned ellipse: sqrt(50² cos² + 10² sin²) by sqrt(50² sin² + 10² cos²).
+        ellipse.toMorpheusGraphMask().proportions shouldBe (1.648f plusOrMinus 0.01f)
+    }
+
+    @Test
+    fun `a path too large to measure is rejected`() {
+        val huge = Path().apply { addRect(Rect(-3e38f, 0f, 3e38f, 10f)) }
+
+        shouldThrow<IllegalArgumentException> { huge.toMorpheusGraphMask() }.message shouldContain "can't make a mask"
+    }
+
+    @Test
     fun `a path that encloses no area is rejected`() {
         val line = Path().apply {
             moveTo(0f, 5f)
             lineTo(10f, 5f)
         }
+        val diagonal = Path().apply {
+            moveTo(0f, 0f)
+            lineTo(10f, 10f)
+        }
 
         shouldThrow<IllegalArgumentException> { Path().toMorpheusGraphMask() }.message shouldContain "empty path"
         shouldThrow<IllegalArgumentException> { line.toMorpheusGraphMask() }.message shouldContain "empty path"
+        shouldThrow<IllegalArgumentException> { diagonal.toMorpheusGraphMask() }.message shouldContain "not stroked"
     }
 
     /** One square inside another, both drawn clockwise. */

@@ -16,7 +16,7 @@ class MaskSpecSourceTest {
     @Test
     fun `a mask always names its image, as a placeholder for your own`() {
         sourceOf(ShapePrimitive.Mask(mask = mask)) shouldContain
-            "listOf(ShapePrimitive.Mask(mask = mask /* your image, converted with toMorpheusGraphMask() */))"
+            "listOf(ShapePrimitive.Mask(mask = mask /* your image, vector or path, converted with toMorpheusGraphMask() */))"
     }
 
     @Test
@@ -24,7 +24,7 @@ class MaskSpecSourceTest {
         val shape = ShapePrimitive.Mask(weight = 0.5f, mask = mask, x = 0.25f, size = 0.8f, rotation = 15f)
 
         sourceOf(shape) shouldContain
-            "ShapePrimitive.Mask(weight = 0.5f, mask = mask /* your image, converted with toMorpheusGraphMask() */, x = 0.25f, size = 0.8f, rotation = 15.0f)"
+            "ShapePrimitive.Mask(weight = 0.5f, mask = mask /* your image, vector or path, converted with toMorpheusGraphMask() */, x = 0.25f, size = 0.8f, rotation = 15.0f)"
     }
 
     @Test
@@ -32,7 +32,7 @@ class MaskSpecSourceTest {
         val shape = ShapePrimitive.Mask(mask = mask, plateau = 0.6f, invert = true)
 
         sourceOf(shape) shouldContain
-            "ShapePrimitive.Mask(mask = mask /* your image, converted with toMorpheusGraphMask() */, plateau = 0.6f, invert = true)"
+            "ShapePrimitive.Mask(mask = mask /* your image, vector or path, converted with toMorpheusGraphMask() */, plateau = 0.6f, invert = true)"
     }
 
     private fun sourceOf(shape: ShapePrimitive) =
