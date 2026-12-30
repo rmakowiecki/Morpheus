@@ -35,6 +35,15 @@ class StillFrameBenchmark {
     fun `living Delaunay`() = benchmark(this::class, "living Delaunay") { timeStill("living Delaunay", GalleryLoop.still(MorpheusGraphPresets.livingDelaunay)) }
 
     @Test
+    fun `a built-in shape on the logos' grid`() = benchmark(this::class, "logo grid, rect") { timeShape("rect on the logos' grid", logoWideRect) }
+
+    @Test
+    fun `a mask on the logos' grid`() = benchmark(this::class, "logo grid, mask") { timeShape("mask on the logos' grid", logoHeart) }
+
+    @Test
+    fun `a soft mask on the logos' grid`() = benchmark(this::class, "logo grid, soft mask") { timeShape("mask with plateau 0.5 on the logos' grid", logoSoftHeart) }
+
+    @Test
     fun `the showcase's loop`() = benchmark(this::class, "showcase loop") {
         timeSides("showcase loop", List(SHOWCASE_LOOP_FRAMES) { frame -> showcaseMorphAt(frame * SHOWCASE_FRAME_SECONDS) })
     }
@@ -44,14 +53,19 @@ class StillFrameBenchmark {
         timeSides("playground loop", List(PLAYGROUND_LOOP_FRAMES) { frame -> playgroundMorphAt(frame * SHOWCASE_FRAME_SECONDS) })
     }
 
-    private fun timeStill(name: String, morph: MorpheusGraphMorph) = timeSides(name, List(STILL_LOOP_FRAMES) { morph })
+    private fun timeStill(name: String, morph: MorpheusGraphMorph, canvas: BenchmarkCanvas = BenchmarkCanvas.Recipe) =
+        timeSides(name, List(STILL_LOOP_FRAMES) { morph }, canvas)
+
+    /** Times [spec] held still on the logos' canvas, naming its active nodes, since two shapes only compare over about as many. */
+    private fun timeShape(name: String, spec: MorpheusGraphSpec) =
+        timeStill("$name, ${activeNodeCount(spec, logoCanvas)} active nodes", GalleryLoop.still(spec), logoCanvas)
 
     /**
      * Replays [morphs], one a frame, as a loop on each side, each side first every other loop so a drift in the machine's
      * speed reaches both, and prints each side's mean per frame, the median over the loops.
      */
-    private fun timeSides(name: String, morphs: List<MorpheusGraphMorph>) {
-        val sides = listOf(Side(cachesStillFrames = false), Side(cachesStillFrames = true))
+    private fun timeSides(name: String, morphs: List<MorpheusGraphMorph>, canvas: BenchmarkCanvas = BenchmarkCanvas.Recipe) {
+        val sides = listOf(Side(canvas, cachesStillFrames = false), Side(canvas, cachesStillFrames = true))
         val shares = CacheShares()
         repeat(WARM_UP_LOOPS + MEASURED_LOOPS) { loopIndex ->
             for (side in if (loopIndex % 2 == 0) sides else sides.reversed()) {
@@ -76,9 +90,9 @@ class StillFrameBenchmark {
         )
     }
 
-    private class Side(val cachesStillFrames: Boolean) {
+    private class Side(canvas: BenchmarkCanvas, val cachesStillFrames: Boolean) {
         val name = if (cachesStillFrames) "on" else "off"
-        val loop = GalleryLoop(cachesStillFrames = cachesStillFrames)
+        val loop = GalleryLoop(canvas, cachesStillFrames = cachesStillFrames)
         val stepLoops = Step.entries.map { ArrayList<Long>() }
     }
 

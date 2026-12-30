@@ -172,6 +172,13 @@ internal fun MorpheusGraphHolder.prepareFrame(morph: MorpheusGraphMorph, fill: M
 /** True between the morph's ends, where it draws its morph meshes rather than either end's still. */
 internal val MorpheusGraphMorph.isMidMorph: Boolean get() = fraction > 0f && fraction < 1f
 
+/** How many nodes [spec] shows on [canvas], every layer summed. */
+internal fun activeNodeCount(spec: MorpheusGraphSpec, canvas: BenchmarkCanvas): Int {
+    var active = 0
+    GalleryLoop(canvas).frame(GalleryLoop.still(spec)) { fields -> active = fields.sumOf { field -> (0 until field.nodeCount).count { field.nodePresence(it) > 0f } } }
+    return active
+}
+
 /** These frames' mean, phase by phase: one frame of [GalleryLoop.ADVANCE_PHASES]' nanoseconds. */
 internal fun List<LongArray>.meanFrame(): LongArray = LongArray(GalleryLoop.ADVANCE_PHASES.size) { phase -> sumOf { it[phase] } / size }
 
