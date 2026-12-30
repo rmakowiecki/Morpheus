@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit configuration. Docs: https://docs.coderabbit.ai/configuration/auto-review
+reviews:
+  auto_review:
+    enabled: true
+    # Review PRs whatever branch they target, so stacked PRs (based on
+    # another feature branch) get reviewed too, not only PRs into the
+    # default branch.
+    base_branches:
+      - ".*"
