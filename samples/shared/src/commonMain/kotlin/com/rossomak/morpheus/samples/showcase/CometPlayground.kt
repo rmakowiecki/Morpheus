@@ -147,7 +147,7 @@ internal val cometPlaygroundSample = Sample(
     title = "Comet playground",
     summary = "A frame of pills, five blooms and a cross morph into each other in turn.",
     description = "A frame of four pills, five blooms and a cross morph into each other in turn. All three specs are one morph family over a very dense mesh. The " +
-        "shapes share few nodes, so comets carry the light from each old shape to the new one. Open Comet debug to see where comets set off and land.",
+        "shapes share few nodes, so comets carry the light from each old shape to the new one. Open Debug overlays to see where comets set off and land.",
     section = SampleSection.Showcase,
     // The whole three-leg loop, crossfaded over the half of the frame's hold it starts with; 24 fps, as
     // 12.75 s isn't whole frames at 30.

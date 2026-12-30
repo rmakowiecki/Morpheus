@@ -56,7 +56,7 @@ public fun Modifier.morpheusGraphBackground(spec: MorpheusGraphSpec, fill: Morph
  */
 @Composable
 public fun Modifier.morpheusGraphBackground(morph: MorpheusGraphMorph, fill: MorpheusGraphFill = LocalMorpheusGraphFill.current): Modifier =
-    drawMorpheusGraph({ morph }, fill, stats = LocalMorpheusGraphFrameStats.current, layerStats = null, showViolations = false, cometDebug = MorpheusGraphCometDebug.None)
+    drawMorpheusGraph({ morph }, fill, stats = LocalMorpheusGraphFrameStats.current)
 
 /**
  * Whatever [state] shows; see [MorpheusGraphMorphState]. The state is read while drawing, so seeks,
@@ -64,15 +64,18 @@ public fun Modifier.morpheusGraphBackground(morph: MorpheusGraphMorph, fill: Mor
  */
 @Composable
 public fun Modifier.morpheusGraphBackground(state: MorpheusGraphMorphState, fill: MorpheusGraphFill = LocalMorpheusGraphFill.current): Modifier =
-    drawMorpheusGraph({ state.morph }, fill, stats = LocalMorpheusGraphFrameStats.current, layerStats = null, showViolations = false, cometDebug = MorpheusGraphCometDebug.None)
+    drawMorpheusGraph({ state.morph }, fill, stats = LocalMorpheusGraphFrameStats.current)
 
 /**
  * [morpheusGraphBackground] with diagnostics: [stats] gets each frame's draw time and breakdown, [layerStats]
  * each layer's visible, pruned and repaired counts, and [showViolations] rings in red any node that breaks
  * the connectivity or alpha rules anyway, as an on-device check. [cometDebug] picks the overlays each
- * running morph's comets draw (see [MorpheusGraphCometDebug]); a still frame draws none. A null [stats] falls
- * back to [LocalMorpheusGraphFrameStats]; the violations show if either the argument or the stats ask, and
- * each comet overlay if either turns it on.
+ * running morph's comets draw (see [MorpheusGraphCometDebug]); a still frame draws none. [showDensity] tints
+ * the density of each layer's shapes under its mesh, as one tint on a still frame and, part way through a
+ * morph, the start's in green and the end's in red. An interrupted morph's frozen start is drawn as its
+ * nearest spec, which only approximates it. A null [stats] falls back to [LocalMorpheusGraphFrameStats]; the
+ * violations and the density show if either the argument or the stats ask, and each comet overlay if either
+ * turns it on.
  */
 @ExperimentalMorpheusGraphApi
 @Composable
@@ -83,7 +86,8 @@ public fun Modifier.morpheusGraphBackground(
     layerStats: MorpheusGraphLayerStats? = null,
     showViolations: Boolean = false,
     cometDebug: MorpheusGraphCometDebug = MorpheusGraphCometDebug.None,
-): Modifier = drawMorpheusGraph({ morph }, fill, stats ?: LocalMorpheusGraphFrameStats.current, layerStats, showViolations, cometDebug)
+    showDensity: Boolean = false,
+): Modifier = drawMorpheusGraph({ morph }, fill, stats ?: LocalMorpheusGraphFrameStats.current, layerStats, showViolations, cometDebug, showDensity)
 
 /** The [state] overload of [morpheusGraphBackground] with diagnostics. */
 @ExperimentalMorpheusGraphApi
@@ -95,16 +99,18 @@ public fun Modifier.morpheusGraphBackground(
     layerStats: MorpheusGraphLayerStats? = null,
     showViolations: Boolean = false,
     cometDebug: MorpheusGraphCometDebug = MorpheusGraphCometDebug.None,
-): Modifier = drawMorpheusGraph({ state.morph }, fill, stats ?: LocalMorpheusGraphFrameStats.current, layerStats, showViolations, cometDebug)
+    showDensity: Boolean = false,
+): Modifier = drawMorpheusGraph({ state.morph }, fill, stats ?: LocalMorpheusGraphFrameStats.current, layerStats, showViolations, cometDebug, showDensity)
 
 @Composable
 private fun Modifier.drawMorpheusGraph(
     morph: () -> MorpheusGraphMorph,
     fill: MorpheusGraphFill,
     stats: MorpheusGraphFrameStats?,
-    layerStats: MorpheusGraphLayerStats?,
-    showViolations: Boolean,
-    cometDebug: MorpheusGraphCometDebug,
+    layerStats: MorpheusGraphLayerStats? = null,
+    showViolations: Boolean = false,
+    cometDebug: MorpheusGraphCometDebug = MorpheusGraphCometDebug.None,
+    showDensity: Boolean = false,
 ): Modifier {
     val windowSize = LocalWindowInfo.current.containerSize
     val holder = remember { MorpheusGraphHolder() }
@@ -130,6 +136,7 @@ private fun Modifier.drawMorpheusGraph(
         val probe = stats?.probe
         stats?.recordBackground(holder.id)
         val showsViolations = showViolations || stats?.showViolations == true
+        val showsDensity = showDensity || stats?.showDensity == true
         // Merged only when both ask for overlays, so a frame without any builds no new set.
         val statsComets = stats?.cometDebug ?: MorpheusGraphCometDebug.None
         val showsComets = if (!statsComets.any) {
@@ -151,7 +158,7 @@ private fun Modifier.drawMorpheusGraph(
             for (index in fields.indices) {
                 val field = fields[index]
                 holder.prepareLayer(index, timeSeconds, size, probe)
-                field.draw(this, holder.layerFill(index), holder.halos(index), timeSeconds, showsViolations, probe, showsComets)
+                field.draw(this, holder.layerFill(index), holder.halos(index), timeSeconds, showsViolations, probe, showsComets, showsDensity)
                 probe?.endLayer(field)
             }
         }

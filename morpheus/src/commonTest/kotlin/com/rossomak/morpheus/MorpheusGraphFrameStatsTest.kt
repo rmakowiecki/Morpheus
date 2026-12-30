@@ -105,6 +105,16 @@ class MorpheusGraphFrameStatsTest {
         stats.skipHalos = false
         stats.showViolations = true
         stats.anySwitchOn shouldBe true
+        stats.showViolations = false
+        stats.showDensity = true
+        stats.anySwitchOn shouldBe true
+    }
+
+    @Test
+    fun `flipping the density switch starts a fresh window`() {
+        val stats = MorpheusGraphFrameStats()
+        stats.showDensity = true
+        stats.isStale shouldBe true
     }
 
     @Test

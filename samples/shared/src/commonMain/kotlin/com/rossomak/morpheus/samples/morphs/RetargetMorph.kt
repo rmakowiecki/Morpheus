@@ -163,5 +163,6 @@ internal val retargetMorphSample = Sample(
         "the new one's start, so nothing jumps.",
     section = SampleSection.Morphs,
     specs = RetargetTarget.entries.map { TunableSpec(it.label, it.spec) },
+    runsMorphs = true,
     content = { specs -> RetargetMorphSample(specs = RetargetTarget.entries.map { specs[it.label] }) },
 )
