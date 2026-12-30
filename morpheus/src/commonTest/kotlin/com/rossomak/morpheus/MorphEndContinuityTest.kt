@@ -11,7 +11,7 @@ import kotlin.test.Test
  * short of an end match the end itself, within a small tolerance, in both directions. Comet sparks once
  * broke this: a sparking node was hot from the morph's first frame, so as a morph came back to fraction 0
  * a group of nodes lost its glow in one frame, and gained it again as the next morph left. Checked on the
- * "Pills to ribbons" showcase both ways, and on a morph between two corners with sparks at full.
+ * "Pills to ribbons" showcase both ways, on a morph between two corners with sparks at full, and between two masks.
  */
 class MorphEndContinuityTest {
 
@@ -23,6 +23,7 @@ class MorphEndContinuityTest {
             "pills to ribbons" to (heroPills to heroRibbons),
             "ribbons to pills" to (heroRibbons to heroPills),
             "corner to corner" to cornerToCorner,
+            "mask to mask" to (heroPills.withFrontMask(framedHoleMask()) to heroPills.withFrontMask(plusMask())),
             "pills to ribbons, every comet knob on" to (heroPills.withCometKnobs() to heroRibbons.withCometKnobs()),
             "corner to corner, every comet knob on" to (cornerToCorner.first.withCometKnobs() to cornerToCorner.second.withCometKnobs()),
         )

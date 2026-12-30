@@ -18,8 +18,9 @@ class MorphCacheTest {
     fun `a morph stepped forward and back draws the same with the cache on and off`() {
         val uniformToBloom = MorpheusGraphMorph(MorpheusGraphPresets.MorphFamily.uniformField, MorpheusGraphPresets.MorphFamily.cornerBloom, 0f)
         val pillsToRibbons = MorpheusGraphMorph(heroPills, heroRibbons, 0f)
+        val maskToMask = MorpheusGraphMorph(heroFrameMask, heroPlusMask, 0f)
 
-        val mismatches = listOf("uniform field to corner bloom" to uniformToBloom, "pills to ribbons" to pillsToRibbons).flatMap { (name, morph) ->
+        val mismatches = listOf("uniform field to corner bloom" to uniformToBloom, "pills to ribbons" to pillsToRibbons, "mask to mask" to maskToMask).flatMap { (name, morph) ->
             compare(name, forwardAndBack.map { morph.copy(fraction = it) })
         }
 
@@ -32,6 +33,7 @@ class MorphCacheTest {
         val mismatches = listOf(
             "uniform field to corner bloom, then ribbon" to Triple(family.uniformField, family.cornerBloom, family.ribbon),
             "pills to ribbons, then a bar" to Triple(heroPills, heroRibbons, heroBar),
+            "mask to mask, then a bar" to Triple(heroFrameMask, heroPlusMask, heroBar),
         ).flatMap { (name, shapes) ->
             val (interrupted, retargeted) = interruptedMorph(shapes.first, shapes.second, shapes.third)
             val frames = (0..4).map { interrupted.copy(fraction = it / 10f) } + forwardAndBack.map { retargeted.copy(fraction = it) }
@@ -166,6 +168,8 @@ class MorphCacheTest {
         val heroBar = heroPills.copy(
             layers = listOf(heroGhost, heroFront.copy(shapes = listOf(ShapePrimitive.Pill(x = 0.5f, y = 0.5f, length = 0.6f, thickness = 0.16f, rotation = 0f)))),
         )
+        val heroFrameMask = heroPills.withFrontMask(framedHoleMask())
+        val heroPlusMask = heroPills.withFrontMask(plusMask())
         val forwardAndBack = (0..10).map { it / 10f }.let { forward -> forward + forward.reversed() }
         const val PX_PER_DP = 2f
         const val WIDTH = 1280f

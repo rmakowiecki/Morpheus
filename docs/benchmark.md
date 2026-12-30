@@ -193,6 +193,10 @@ They print:
   fresh fields: the first frame, where the meshes and comets are built, the mean frame over the morph, the slowest
   frame after the first with its fraction and the phase that dominates it, and the mean frame in each fifth of the
   morph. Each split by `advance` phase, every layer summed, medians over 7 runs.
+  It prints the same for the "Logo morph" sample, two masks on its 480×480 dp canvas at cell density 80, and for
+  two rects over about the same area on the same grid, one wide and one tall, each after a line with both ends'
+  active nodes. The logos are stand-ins close to the sample's, worked out without Skia. Like the sample,
+  neither pair sends comets, so these first frames leave out what planning comets costs.
 - **`LivingDelaunayBenchmark`:** that preset's phases per frame, still. It settles its mesh every frame.
 - **`AlphaSettleBenchmark`:** the alpha settle per frame, every layer summed, in three steps: `reference`,
   the old sweep over every node and edge every round; `per-node constants`, the same with each node's
@@ -206,6 +210,9 @@ They print:
   fraction 0.5, `baseline` at density 20, 48 and 96, living Delaunay, and both loops, the stills over 120
   frames. With the cache on, it also prints the share of the pool outside the settle list and the share
   of layer frames that kept their presences, both over the first measured loop.
+  It prints the same for three shapes held still on the logos' grid, each with its active nodes: a rect, a logo as a
+  mask, and that mask with a `plateau` of 0.5. Their shape phase with the cache off is what a mask costs next to a
+  built-in shape, since every cell's density is evaluated.
 
 Each run starts with a header line naming the benchmark, the platform and the timer's measured step.
 Without `MORPHEUS_BENCHMARK`, each benchmark class prints `<Class> skipped: MORPHEUS_BENCHMARK not set`
