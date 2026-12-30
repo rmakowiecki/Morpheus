@@ -16,8 +16,8 @@
 - Source: drawn for this repository by a script; no third-party artwork
 - License: the repository's own, see [LICENSE](../../LICENSE)
 
-`src/commonMain/kotlin/com/rossomak/morpheus/samples/MorpheusLogo.kt` is the logo the `vector-mask` sample draws: an M made of dots and lines inside a ring.
+`src/commonMain/kotlin/com/rossomak/morpheus/samples/HeartLogo.kt` and `BoltLogo.kt` beside it are the logos the `logo-morph` sample morphs into each other: a solid heart and a solid lightning bolt.
 
 - Author: the Morpheus project
-- Source: the file itself, which draws the logo as an `ImageVector`; made for this repository, with no third-party artwork
+- Source: the files themselves, which draw the logos as `ImageVector`s; made for this repository, with no third-party artwork
 - License: the repository's own, see [LICENSE](../../LICENSE)

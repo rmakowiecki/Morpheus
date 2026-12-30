@@ -80,6 +80,9 @@ Box(Modifier.fillMaxSize().morpheusGraphBackground(morph))
 
 Flip `showBloom` from anywhere, such as a selected tab, and the graph morphs from wherever it is.
 
+A [shape of your own](#a-shape-of-your-own) morphs like any other, so one logo can turn into another. Its outline doesn't
+bend: within one morph family, nodes that both shapes show stay, and the others switch off or on.
+
 To find a look of your own, tune any sample in the [live demo](https://rmakowiecki.github.io/Morpheus/), then press
 **Copy as Kotlin** in its Tune pane to copy the tuned spec.
 

@@ -12,6 +12,7 @@ import com.rossomak.morpheus.samples.meshes.windowSample
 import com.rossomak.morpheus.samples.morphs.cometsSample
 import com.rossomak.morpheus.samples.morphs.fillMorphSample
 import com.rossomak.morpheus.samples.morphs.followMorphSample
+import com.rossomak.morpheus.samples.morphs.logoMorphSample
 import com.rossomak.morpheus.samples.morphs.morphFamiliesSample
 import com.rossomak.morpheus.samples.morphs.retargetMorphSample
 import com.rossomak.morpheus.samples.parameters.edgesSample
@@ -21,7 +22,6 @@ import com.rossomak.morpheus.samples.parameters.nodesSample
 import com.rossomak.morpheus.samples.shapes.imageMaskSample
 import com.rossomak.morpheus.samples.shapes.shapeUnionSample
 import com.rossomak.morpheus.samples.shapes.shapesSample
-import com.rossomak.morpheus.samples.shapes.vectorMaskSample
 import com.rossomak.morpheus.samples.showcase.cometPlaygroundSample
 import com.rossomak.morpheus.samples.showcase.facingArcsSample
 import com.rossomak.morpheus.samples.showcase.heroSample
@@ -40,7 +40,6 @@ object SampleRegistry {
         shapesSample,
         shapeUnionSample,
         imageMaskSample,
-        vectorMaskSample,
         layoutSample,
         motionSample,
         edgesSample,
@@ -59,6 +58,7 @@ object SampleRegistry {
         followMorphSample,
         retargetMorphSample,
         cometsSample,
+        logoMorphSample,
     )
 
     init {
